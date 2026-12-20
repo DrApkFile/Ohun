@@ -1,0 +1,44 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q tests
+
+  localnet:
+    # The real system: a local Bittensor chain from the official image, real
+    # Whisper models, real FLEURS Yoruba clips, real weights on chain.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CHAIN_IMAGE: ghcr.io/raofoundation/subtensor-localnet:devnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev,miner]" huggingface_hub
+      - name: Start local chain
+        run: |
+          docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE"
+          for i in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/9944) 2>/dev/null && break; sleep 2; done
+          docker inspect --format '{{.Image}}' local_chain > chain_image_id.txt
+      - name: Fetch clips
+        run: python scripts/fetch_clips.py --limit 12
+      - name: Verify
+        run: ./scripts/verify.sh
+      - if: always()
+        run: docker logs local_chain > evidence/chain.log 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: evidence/

@@ -8,7 +8,9 @@ python -m pytest -q tests | tee evidence/tests.txt
 if python - <<'PY'
 import socket, sys
 s = socket.socket(); s.settimeout(1)
-sys.exit(0 if s.connect_ex(("127.0.0.1", 9944)) == 0 else 1)
+import os, urllib.parse
+u = urllib.parse.urlparse(os.environ.get("BT_CHAIN_ENDPOINT", "ws://127.0.0.1:9944"))
+sys.exit(0 if s.connect_ex((u.hostname, u.port or 9944)) == 0 else 1)
 PY
 then
   [ -f data/manifest.jsonl ] || python scripts/fetch_clips.py --limit 12

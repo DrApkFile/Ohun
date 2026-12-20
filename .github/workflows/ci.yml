@@ -29,7 +29,18 @@ jobs:
       - name: Start local chain
         run: |
           docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE"
-          for i in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/9944) 2>/dev/null && break; sleep 2; done
+          # An open port is not a ready node: wait for a real RPC answer.
+          for i in $(seq 1 90); do
+            for port in 9944 9945; do
+              if curl -sf -H 'Content-Type: application/json' \
+                   -d '{"id":1,"jsonrpc":"2.0","method":"system_health","params":[]}' \
+                   "http://127.0.0.1:$port" > /tmp/health.json; then
+                echo "node ready on $port: $(cat /tmp/health.json)"; echo "BT_CHAIN_ENDPOINT=ws://127.0.0.1:$port" >> "$GITHUB_ENV"; break 2
+              fi
+            done
+            sleep 2
+          done
+          docker logs --tail 30 local_chain
           docker inspect --format '{{.Image}}' local_chain > chain_image_id.txt
       - name: Fetch clips
         run: python scripts/fetch_clips.py --limit 12

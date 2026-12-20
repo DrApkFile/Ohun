@@ -62,10 +62,10 @@ def result_dict(r) -> dict:
             "error": str(r.error) if r.error else None}
 
 
-async def execute(chain, intent, wallet, gates: Gates, name: str, retries: int = 1, pause: float = 3.0):
+async def execute(chain, intent, wallet, gates: Gates, name: str, retries: int = 1, pause: float = 3.0, **kw):
     last = None
     for _ in range(retries):
-        last = await chain.execute(intent, wallet)
+        last = await chain.execute(intent, wallet, **kw)
         if last.success:
             break
         await asyncio.sleep(pause)
@@ -109,24 +109,30 @@ async def main(args) -> int:
         # Local run only: weights in the clear so they can be read back at once,
         # a short tempo so an epoch passes inside CI, and registration
         # collateral on so each miner hotkey locks stake (the anti-clone bond).
-        for name, value in [("commit_reveal_weights_enabled", False), ("tempo", 30),
+        for name, value in [("commit_reveal_weights_enabled", False), ("tempo", 360),
                             ("collateral_lock_share", args.collateral_share)]:
+            # Owner admin calls are refused in the protected window at the end
+            # of each tempo, so retry until the window has passed.
             try:
-                r = await chain.execute(bt.SetHyperparameter(netuid=netuid, name=name, value=value), owner)
+                r = await execute(chain, bt.SetHyperparameter(netuid=netuid, name=name, value=value), owner,
+                                  gates, f"set {name}", retries=30, pause=2)
                 evidence.setdefault("hyperparameters", {})[name] = {"value": value, **result_dict(r)}
-                gates.record(f"set {name}", r.success, result_dict(r))
             except Exception as exc:
                 gates.record(f"set {name}", False, repr(exc))
 
         for label, w in [("validator", validator)] + list(miners_w.items()):
+            # The SDK routes registration through the MEV shield by default; on
+            # a local chain the shielded copy expired before inclusion, so the
+            # local run submits it in the clear (testnet keeps the default).
             await execute(chain, bt.BurnedRegister(netuid=netuid, hotkey_ss58=w.hotkey.ss58_address), w,
-                          gates, f"register {label}", retries=5)
+                          gates, f"register {label}", retries=5, shielded=args.shielded)
         mg0 = await chain.subnets.metagraph(netuid, commitments=False)
         evidence["collateral_after_registration"] = {
             n.uid: {"hotkey": n.hotkey, "locked": str(n.collateral_locked), "min": str(n.collateral_min)}
             for n in mg0.neurons
         }
-        await execute(chain, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=500),
+        await execute(chain, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=500,
+                                  slippage_protection=False),
                       validator, gates, "stake validator", retries=3)
 
         # Miners: real models, real HTTP servers, endpoints published on chain.
@@ -176,7 +182,7 @@ async def main(args) -> int:
                 clip = clips[i % len(clips)]
                 rounds.append(await run_round(http, validator, miners, clip, rng))
         answered = [m for r in rounds for m in r["miners"] if m["transcript"] is not None]
-        gates.record("miners answered signed requests", len(answered) == args.rounds * len(miners),
+        gates.record("miners answered signed requests", bool(miners) and len(answered) == args.rounds * len(miners),
                      f"{len(answered)}/{args.rounds * len(miners)}")
         evidence["rounds"] = rounds
         lat = {}
@@ -232,4 +238,5 @@ if __name__ == "__main__":
     ap.add_argument("--axon-ip", default="127.0.0.1")
     ap.add_argument("--epoch-timeout", type=float, default=600)
     ap.add_argument("--collateral-share", type=float, default=0.5)
+    ap.add_argument("--shielded", action=argparse.BooleanOptionalAction, default=False)
     raise SystemExit(asyncio.run(main(ap.parse_args())))

@@ -34,15 +34,28 @@ Language pairs are data, not code: adding Hindi-English means adding a word tagg
 
 ## Proof
 
-CI runs two jobs on every push. The first runs unit, adversarial and end-to-end tests. The second starts the official local Bittensor chain image, creates a subnet, registers a validator and two miners running real Whisper models, scores real FLEURS Yoruba clips over signed HTTP, submits weights and reads back what the chain recorded. The evidence file and a fingerprinted manifest (git commit, chain image, dataset revision, SHA-256 of each file) are uploaded with every run.
+Every push to `main` runs the real thing in CI: the official local Bittensor chain image (runtime 600), a new subnet, the owner's validator and two miners serving real speech models over signed HTTP, eight scored rounds on real Yoruba clips from Google FLEURS, weights on chain, and one epoch of Yuma Consensus.
+
+Latest run ([CI run 50581457626](https://github.com/DrApkFile/ohun-subnet/actions/runs/50581457626), commit `befb802`):
+
+| Miner | Model | Yoruba words right | Plain WER | Mean score | Share of miner incentive after the epoch |
+|---|---|---|---|---|---|
+| uid 1 | stock Whisper base | 0% | 98% | 0.042 | 7% |
+| uid 2 | community Yoruba fine-tune of Whisper small | 55% | 60% | 0.540 | 93% |
+
+The stock model missed every Yoruba word in all eight clips; the chain sent 93% of the miner incentive to the model that hears Yoruba. That is the subnet doing its job. The judge page, data and evidence files for each run are published to the [`site` branch](https://github.com/DrApkFile/ohun-subnet/tree/site), with a manifest holding the git commit, the dataset revision and the SHA-256 of every file.
 
 Run it yourself:
 
 ```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev,miner]" huggingface_hub
-docker run -d -p 9944:9944 ghcr.io/raofoundation/subtensor-localnet:devnet
-./scripts/verify.sh
+docker run -d -p 9944:9944 ghcr.io/raofoundation/subtensor-localnet:devnet True
+python scripts/fetch_clips.py --limit 12
+OHUN_E2E_ARGS="--register pow --wait-epoch" ./scripts/verify.sh
 ```
+
+What we learned running the chain for real, and handle in code: owner admin calls are refused in the last blocks of each tempo (we retry past the window); the chain rejects loopback axon addresses (miners publish the host address); burned registration is forced through the MEV shield, which never landed on the local image, so local runs register by proof of work; and a validator needs a clear stake majority for Yuma to reach consensus, so the subnet owner runs the validator.
 
 ## Run a miner or validator
 
@@ -71,7 +84,8 @@ s.wer           # plain WER looks much better than that
 
 - Public test sets can be memorised. Perturbation stops lookup by audio fingerprint, not a model trained on the test audio; the fix is fresh, evaluation-only clip sets.
 - The English-Yoruba word tagger uses Yoruba spelling (sub-dots, tone marks) and a short list of common bare words; datasets with word-level language tags should pass them in.
-- The open FLEURS clips used in CI are Yoruba read speech, not code-switched. Code-switched evaluation uses a gated set whose licence is non-commercial; whether a reward-paying subnet counts as commercial use is unresolved.
+- The open FLEURS clips used in CI are Yoruba read speech, not code-switched English-Yoruba. Code-switched evaluation needs a gated set whose licence is non-commercial; whether a reward-paying subnet counts as commercial use is unresolved.
+- Local runs register by proof of work, so they don't show registration collateral being locked; the collateral setting itself is applied on chain.
 - Post-quantum hotkeys can't call miners yet in this build.
 
 ## Licence

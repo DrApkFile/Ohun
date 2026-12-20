@@ -6,14 +6,16 @@
 <title>Ohùn: who got the Yoruba right?</title>
 <style>
   :root { --bg:#0f1115; --card:#181b22; --text:#eef0f4; --muted:#9aa3b2; --ok:#3ecf8e; --bad:#ff6b6b; }
-  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); overflow-wrap:anywhere; }
+  .scroll { overflow-x:auto; max-width:100%; }
   main { max-width:960px; margin:0 auto; padding:32px 20px; }
   h1 { font-size:28px; margin:0 0 6px; }
   p.lead, .meta { color:var(--muted); margin:0 0 16px; }
   table.chain { border-collapse:collapse; margin:0 0 24px; font-size:14px; }
   table.chain td, table.chain th { padding:4px 12px 4px 0; text-align:left; }
   .clip { background:var(--card); border-radius:12px; padding:18px; margin-bottom:18px; }
-  .row { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:12px; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:16px; margin-top:12px; }
+  .row > * { min-width:0; }
   .col h3 { margin:0 0 6px; font-size:14px; color:var(--muted); font-weight:600; }
   .big { font-size:22px; font-weight:700; }
   .tok { display:inline-block; margin:2px 3px; padding:1px 4px; border-radius:4px; }
@@ -21,7 +23,7 @@
   .yo.miss { background:rgba(255,107,107,.18); color:var(--bad); text-decoration:line-through; }
   .en { color:var(--muted); }
   .say { margin-top:8px; font-size:14px; color:var(--muted); }
-  audio { width:100%; }
+  audio { width:100%; max-width:100%; }
 </style>
 </head>
 <body>
@@ -29,7 +31,7 @@
   <h1>Who got the Yoruba right?</h1>
   <p class="lead">Real Yoruba voice clips scored by an Ohùn validator on a live Bittensor chain. Yoruba words turn green when a miner wrote them correctly, tone marks included, and red when it didn't.</p>
   <div class="meta" id="meta"></div>
-  <table class="chain" id="chain"></table>
+  <div class="scroll"><table class="chain" id="chain"></table></div>
   <div id="clips">Loading…</div>
 </main>
 <script>

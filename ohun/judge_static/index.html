@@ -6,7 +6,8 @@
 <title>Ohùn: who got the Yoruba right?</title>
 <style>
   :root { --bg:#0f1115; --card:#181b22; --text:#eef0f4; --muted:#9aa3b2; --ok:#3ecf8e; --bad:#ff6b6b; --yo:#f5c451; }
-  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); overflow-wrap:anywhere; }
+  .scroll { overflow-x:auto; max-width:100%; }
   main { max-width:880px; margin:0 auto; padding:32px 20px; }
   h1 { font-size:28px; margin:0 0 6px; }
   p.lead { color:var(--muted); margin:0 0 20px; }
@@ -20,7 +21,7 @@
   .yo.miss { background:rgba(255,107,107,.18); color:var(--bad); text-decoration:line-through; }
   .en { color:var(--muted); }
   .say { margin-top:8px; font-size:14px; color:var(--muted); }
-  audio { width:100%; margin-top:8px; }
+  audio { width:100%; max-width:100%; margin-top:8px; }
   .empty { color:var(--muted); }
   @media (max-width:640px) { .row { grid-template-columns:1fr; } }
 </style>

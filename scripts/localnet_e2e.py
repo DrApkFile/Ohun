@@ -144,12 +144,20 @@ async def main(args) -> int:
             else:
                 # Proof-of-work registration: fee-free, no burn, so no collateral
                 # is locked; used where shielded burn registration can't land.
-                try:
-                    intent = await chain.mine_pow_registration(
-                        netuid, w.hotkey.ss58_address, w.coldkey.ss58_address, max_seconds=240)
-                    await execute(chain, intent, w, gates, f"register {label} (pow)", retries=1, shielded=False)
-                except Exception as exc:
-                    gates.record(f"register {label} (pow)", False, repr(exc))
+                # A proof binds a recent block; a slow submit goes stale, so mine
+                # afresh and retry rather than resubmitting the same proof.
+                attempts = []
+                for _ in range(4):
+                    try:
+                        intent = await chain.mine_pow_registration(
+                            netuid, w.hotkey.ss58_address, w.coldkey.ss58_address, max_seconds=240)
+                        r = await chain.execute(intent, w, shielded=False)
+                        attempts.append(result_dict(r))
+                        if r.success:
+                            break
+                    except Exception as exc:
+                        attempts.append(repr(exc))
+                gates.record(f"register {label} (pow)", isinstance(attempts[-1], dict) and attempts[-1]["success"], attempts)
         mg0 = await chain.subnets.metagraph(netuid, commitments=False)
         evidence["collateral_after_registration"] = {
             n.uid: {"hotkey": n.hotkey, "locked": str(n.collateral_locked), "min": str(n.collateral_min)}
@@ -245,6 +253,22 @@ async def main(args) -> int:
                     if any(snap.neuron(m.uid).incentive > 0 for m in miners):
                         break
                 evidence["epochs"] = history
+                emission = {}
+                for item, params in [("SubnetEmissionEnabled", [netuid]), ("FirstEmissionBlockNumber", [netuid]),
+                                     ("SubnetAlphaOutEmission", [netuid]), ("SubnetTaoInEmission", [netuid]),
+                                     ("PendingServerEmission", [netuid]), ("PendingValidatorEmission", [netuid]),
+                                     ("SubnetTAO", [netuid]), ("EmissionGateBar", None), ("StakeThreshold", None),
+                                     ("EmissionBarRank", [netuid])]:
+                    try:
+                        emission[item] = str(await chain.query(("SubtensorModule", item), params))
+                    except Exception as exc:
+                        emission[item] = repr(exc)[:200]
+                evidence["emission_state"] = emission
+                print("EMISSION", json.dumps(emission))
+                try:
+                    evidence["subnet_state"] = str(await chain.subnets.state(netuid))[:2000]
+                except Exception as exc:
+                    evidence["subnet_state"] = repr(exc)
                 after = await chain.subnets.metagraph(netuid, commitments=False)
                 evidence["incentive_after_epoch"] = {n.uid: n.incentive for n in after.neurons}
                 evidence["collateral_after_epoch"] = {n.uid: str(n.collateral_locked) for n in after.neurons}
@@ -268,7 +292,7 @@ def finish(gates: Gates, evidence: dict, args) -> int:
     print("SUMMARY", json.dumps({k: evidence.get(k) for k in (
         "spec_version", "netuid", "axon_ip", "miners", "latency_seconds", "mean_final_reward",
         "weights_on_chain", "incentive_after_epoch", "collateral_after_registration",
-        "collateral_after_epoch", "model_load_seconds")}, ensure_ascii=False, default=str))
+        "collateral_after_epoch", "model_load_seconds", "epochs", "subnet_state")}, ensure_ascii=False, default=str))
     for r in evidence.get("rounds", [])[:3]:
         print("ROUND", json.dumps({"clip": r["clip_id"], "reference": r["reference"],
               "miners": [{k: m.get(k) for k in ("uid", "transcript", "other_error", "wer", "final_reward")}

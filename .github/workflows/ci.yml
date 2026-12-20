@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -e ".[dev]"
+      - run: pip install -r requirements.lock && pip install -e . --no-deps
       - run: python -m pytest -q tests
 
   localnet:
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev,miner]" huggingface_hub
+      - run: pip install -r requirements.lock && pip install -e . --no-deps && pip install huggingface_hub playwright
       - name: Start local chain
         run: |
           docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE" "$CHAIN_BLOCKS"
@@ -53,9 +53,17 @@ jobs:
         run: python scripts/fetch_clips.py --limit 12
       - name: Verify
         run: bash scripts/verify.sh
+      - name: Restart the chain mid-run and prove the state survived
+        run: |
+          docker restart local_chain
+          python scripts/restart_check.py local
       - name: Build judge page from the run
         if: success()
-        run: python scripts/build_site.py
+        run: |
+          python scripts/build_site.py
+          python -m playwright install --with-deps chromium
+          python scripts/screenshot_site.py site
+          python scripts/manifest.py evidence
       - name: Publish judge page and evidence to the site branch
         if: success() && github.ref == 'refs/heads/main' && github.job == 'localnet'
         run: |

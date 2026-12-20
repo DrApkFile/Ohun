@@ -105,7 +105,7 @@ async def main(args) -> int:
 
     async with bt.Subtensor(args.network) as chain:
         evidence["spec_version"] = await chain.spec_version()
-        for w, amount in [(owner, 5000), (validator, 6000)] + [(w, 200) for w in miners_w.values()]:
+        for w, amount in [(owner, 5000), (validator, 25000)] + [(w, 200) for w in miners_w.values()]:
             await execute(chain, bt.Transfer(dest_ss58=w.coldkey.ss58_address, amount_tao=amount), alice,
                           gates, f"fund {w.coldkey.ss58_address[:8]}")
 
@@ -320,8 +320,8 @@ if __name__ == "__main__":
     ap.add_argument("--epoch-timeout", type=float, default=5400)
     ap.add_argument("--wait-epoch", action="store_true")
     ap.add_argument("--epochs", type=int, default=4)
-    ap.add_argument("--validator-stake", type=float, default=4000,
-                    help="TAO staked to the validator; Yuma zeroes validators below the stake threshold")
+    ap.add_argument("--validator-stake", type=float, default=20000,
+                    help="TAO staked to the validator. Yuma needs the weight-setting validators to hold a stake majority (the owner hotkey earns stake every tempo) and zeroes validators below the stake threshold")
     ap.add_argument("--register", choices=["burn", "pow"], default="burn")
     ap.add_argument("--pow-difficulty", type=int, default=10_000)
     ap.add_argument("--collateral-share", type=float, default=0.5)

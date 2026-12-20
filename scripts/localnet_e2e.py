@@ -105,7 +105,7 @@ async def main(args) -> int:
 
     async with bt.Subtensor(args.network) as chain:
         evidence["spec_version"] = await chain.spec_version()
-        for w, amount in [(owner, 5000), (validator, 1000)] + [(w, 200) for w in miners_w.values()]:
+        for w, amount in [(owner, 5000), (validator, 6000)] + [(w, 200) for w in miners_w.values()]:
             await execute(chain, bt.Transfer(dest_ss58=w.coldkey.ss58_address, amount_tao=amount), alice,
                           gates, f"fund {w.coldkey.ss58_address[:8]}")
 
@@ -163,7 +163,7 @@ async def main(args) -> int:
             n.uid: {"hotkey": n.hotkey, "locked": str(n.collateral_locked), "min": str(n.collateral_min)}
             for n in mg0.neurons
         }
-        await execute(chain, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=500,
+        await execute(chain, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=args.validator_stake,
                                   slippage_protection=False),
                       validator, gates, "stake validator", retries=3)
 
@@ -248,7 +248,10 @@ async def main(args) -> int:
                                     "incentive": {n.uid: n.incentive for n in snap.neurons},
                                     "dividends": {n.uid: n.dividends for n in snap.neurons},
                                     "emission": {n.uid: str(n.emission) for n in snap.neurons},
-                                    "last_update": {n.uid: n.last_update for n in snap.neurons}})
+                                    "last_update": {n.uid: n.last_update for n in snap.neurons},
+                                    "stake": {n.uid: str(n.total_stake) for n in snap.neurons},
+                                    "permit": {n.uid: n.validator_permit for n in snap.neurons}})
+                    print("epoch-detail", json.dumps(history[-1], default=str)[:1500])
                     print("epoch", history[-1]["block"], history[-1]["incentive"])
                     if any(snap.neuron(m.uid).incentive > 0 for m in miners):
                         break
@@ -317,6 +320,8 @@ if __name__ == "__main__":
     ap.add_argument("--epoch-timeout", type=float, default=5400)
     ap.add_argument("--wait-epoch", action="store_true")
     ap.add_argument("--epochs", type=int, default=4)
+    ap.add_argument("--validator-stake", type=float, default=4000,
+                    help="TAO staked to the validator; Yuma zeroes validators below the stake threshold")
     ap.add_argument("--register", choices=["burn", "pow"], default="burn")
     ap.add_argument("--pow-difficulty", type=int, default=10_000)
     ap.add_argument("--collateral-share", type=float, default=0.5)

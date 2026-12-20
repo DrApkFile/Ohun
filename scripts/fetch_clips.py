@@ -52,7 +52,12 @@ def fetch_fleurs(out: Path, split: str, limit: int) -> dict:
                 continue  # FLEURS ships 16 kHz; skip anything else rather than guess
             clip_id = f"fleurs-yo-{row['id']}"
             sf.write(clips_dir / f"{clip_id}.wav", data.mean(axis=1).astype(np.float32), 16000)
-            manifest.append({"id": clip_id, "audio": f"clips/{clip_id}.wav", "reference": row["raw"], "pair": "en-yo"})
+            # FLEURS yo_ng is monolingual Yoruba: the dataset itself declares every
+            # token Yoruba, so pass that instead of guessing from spelling.
+            from ohun.scoring import normalise
+            n_tokens = len(normalise(row["raw"]).split())
+            manifest.append({"id": clip_id, "audio": f"clips/{clip_id}.wav", "reference": row["raw"],
+                             "pair": "en-yo", "langs": ["yo"] * n_tokens})
             seen.add(row["id"])
     (out / "manifest.jsonl").write_text(
         "".join(json.dumps(m, ensure_ascii=False) + "\n" for m in manifest), encoding="utf-8"

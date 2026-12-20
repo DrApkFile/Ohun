@@ -15,7 +15,17 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main(evidence: str = "evidence/localnet_run.json", data_dir: str = "data", out: str = "site") -> None:
     ev = json.loads(Path(evidence).read_text(encoding="utf-8"))
-    models = {m["uid"]: m["model"] for m in ev.get("miners", [])}
+    def label(model: str) -> str:
+        return f"Yoruba fine-tune ({model[3:]})" if model.startswith("hf:") else f"Stock Whisper {model}"
+
+    models = {m["uid"]: label(m["model"]) for m in ev.get("miners", [])}
+    langs_by_clip = {}
+    manifest_path = Path(data_dir) / "manifest.jsonl"
+    if manifest_path.exists():
+        for line in manifest_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                langs_by_clip[row["id"]] = row.get("langs")
     out_dir = Path(out)
     (out_dir / "clips").mkdir(parents=True, exist_ok=True)
     clips, seen = [], set()
@@ -26,14 +36,15 @@ def main(evidence: str = "evidence/localnet_run.json", data_dir: str = "data", o
         pair = r.get("pair", "en-yo")
         rows = []
         for m in r["miners"]:
-            s = score(r["reference"], m["transcript"] or "", pair=pair) if m["transcript"] is not None else None
+            langs = langs_by_clip.get(r["clip_id"])
+            s = score(r["reference"], m["transcript"] or "", langs, pair) if m["transcript"] is not None else None
             rows.append({
                 "uid": m["uid"], "model": models.get(m["uid"], "?"), "transcript": m["transcript"],
                 "seconds": m["seconds"], "final_reward": m["final_reward"],
                 "other_error": s.other_error if s else None, "wer": s.wer if s else None,
                 "hits": list(s.hits) if s else None,
             })
-        ref = score(r["reference"], r["reference"], pair=pair)
+        ref = score(r["reference"], r["reference"], langs_by_clip.get(r["clip_id"]), pair)
         src = Path(data_dir) / "clips" / f"{r['clip_id']}.wav"
         if src.exists():
             shutil.copy(src, out_dir / "clips" / src.name)
@@ -42,7 +53,7 @@ def main(evidence: str = "evidence/localnet_run.json", data_dir: str = "data", o
     epochs = ev.get("epochs") or []
     data = {
         "netuid": ev.get("netuid"), "network": ev.get("network"), "spec_version": ev.get("spec_version"),
-        "miners": ev.get("miners"), "weights_on_chain": ev.get("weights_on_chain"),
+        "miners": [{**m, "model": models[m["uid"]]} for m in ev.get("miners", [])], "weights_on_chain": ev.get("weights_on_chain"),
         "incentive": ev.get("incentive_after_epoch"), "epoch_block": epochs[-1]["block"] if epochs else None,
         "mean_final_reward": ev.get("mean_final_reward"), "clips": clips,
         "run": {k: ev.get(k) for k in ("started", "finished", "git_commit")},

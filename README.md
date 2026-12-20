@@ -4,6 +4,8 @@
 
 [![ci](https://github.com/DrApkFile/ohun-subnet/actions/workflows/ci.yml/badge.svg)](https://github.com/DrApkFile/ohun-subnet/actions/workflows/ci.yml)
 
+![The judge page: stock Whisper misses every Yoruba word, the Yoruba-tuned miner gets most of them, live on a Bittensor chain](https://github.com/DrApkFile/ohun-subnet/blob/site/cover.png?raw=true)
+
 Demo video: — (coming)
 
 ## Try it in 30 seconds

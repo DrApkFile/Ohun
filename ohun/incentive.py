@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from .scoring import normalise
 
 EMA_ALPHA = 0.1
-TIMEOUT_SECONDS = 30.0
+TIMEOUT_SECONDS = 60.0  # PRD v1.1: measured CPU fine-tunes need ~25-30 s per clip
 
 
 @dataclass(frozen=True)

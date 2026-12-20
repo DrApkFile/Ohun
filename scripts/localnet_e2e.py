@@ -230,7 +230,21 @@ async def main(args) -> int:
                 evidence["epoch"] = "not awaited in this run"
             else:
               try:
-                await chain.wait_for_epoch(netuid, timeout=args.epoch_timeout)
+                # Weights set mid-tempo count at the next epoch boundary; Yuma
+                # needs a full epoch with them in place, so watch several.
+                history = []
+                for _ in range(args.epochs):
+                    ev_ = await chain.wait_for_epoch(netuid, timeout=args.epoch_timeout)
+                    snap = await chain.subnets.metagraph(netuid, commitments=False)
+                    history.append({"event": str(ev_), "block": snap.block,
+                                    "incentive": {n.uid: n.incentive for n in snap.neurons},
+                                    "dividends": {n.uid: n.dividends for n in snap.neurons},
+                                    "emission": {n.uid: str(n.emission) for n in snap.neurons},
+                                    "last_update": {n.uid: n.last_update for n in snap.neurons}})
+                    print("epoch", history[-1]["block"], history[-1]["incentive"])
+                    if any(snap.neuron(m.uid).incentive > 0 for m in miners):
+                        break
+                evidence["epochs"] = history
                 after = await chain.subnets.metagraph(netuid, commitments=False)
                 evidence["incentive_after_epoch"] = {n.uid: n.incentive for n in after.neurons}
                 evidence["collateral_after_epoch"] = {n.uid: str(n.collateral_locked) for n in after.neurons}
@@ -249,6 +263,16 @@ def finish(gates: Gates, evidence: dict, args) -> int:
     out = Path(args.evidence)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(evidence, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    # The artifact store is not reachable from every reviewer's machine, so the
+    # key results also go to the job log.
+    print("SUMMARY", json.dumps({k: evidence.get(k) for k in (
+        "spec_version", "netuid", "axon_ip", "miners", "latency_seconds", "mean_final_reward",
+        "weights_on_chain", "incentive_after_epoch", "collateral_after_registration",
+        "collateral_after_epoch", "model_load_seconds")}, ensure_ascii=False, default=str))
+    for r in evidence.get("rounds", [])[:3]:
+        print("ROUND", json.dumps({"clip": r["clip_id"], "reference": r["reference"],
+              "miners": [{k: m.get(k) for k in ("uid", "transcript", "other_error", "wer", "final_reward")}
+                         for m in r["miners"]]}, ensure_ascii=False))
     failed = [g["gate"] for g in gates.items if not g["ok"]]
     print("FAILED GATES:" if failed else "ALL GATES PASSED", failed or "")
     return 1 if failed else 0
@@ -268,6 +292,7 @@ if __name__ == "__main__":
                          "(the chain rejects loopback addresses)")
     ap.add_argument("--epoch-timeout", type=float, default=5400)
     ap.add_argument("--wait-epoch", action="store_true")
+    ap.add_argument("--epochs", type=int, default=4)
     ap.add_argument("--register", choices=["burn", "pow"], default="burn")
     ap.add_argument("--pow-difficulty", type=int, default=10_000)
     ap.add_argument("--collateral-share", type=float, default=0.5)

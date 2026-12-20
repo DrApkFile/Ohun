@@ -1,6 +1,10 @@
 name: ci
+permissions:
+  contents: write
+
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -49,6 +53,20 @@ jobs:
         run: python scripts/fetch_clips.py --limit 12
       - name: Verify
         run: bash scripts/verify.sh
+      - name: Build judge page from the run
+        if: success()
+        run: python scripts/build_site.py
+      - name: Publish judge page and evidence to the site branch
+        if: success() && github.ref == 'refs/heads/main' && github.job == 'localnet'
+        run: |
+          cp -r evidence site/evidence
+          cd site
+          git init -q -b site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Judge page from run ${GITHUB_RUN_ID} (${GITHUB_SHA::7})"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" site
       - if: always()
         run: docker logs local_chain > evidence/chain.log 2>&1 || true
       - if: always()

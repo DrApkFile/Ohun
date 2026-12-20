@@ -44,6 +44,28 @@ class WhisperTranscriber:
         return " ".join(s.text.strip() for s in segments).strip()
 
 
+class HFTranscriber:
+    """Hugging Face Transformers backend, for checkpoints that are not in
+    CTranslate2 format (most community fine-tunes)."""
+
+    def __init__(self, model: str):
+        from transformers import pipeline  # optional dependency
+
+        self._pipe = pipeline("automatic-speech-recognition", model=model, device="cpu")
+
+    def transcribe(self, wave: np.ndarray, pair: str) -> str:
+        out = self._pipe({"raw": wave, "sampling_rate": 16_000}, return_timestamps=False)
+        return str(out["text"]).strip()
+
+
+def load_transcriber(model: str) -> Transcriber:
+    """``hf:<repo>`` loads a Transformers checkpoint; anything else is a
+    faster-whisper model name or path."""
+    if model.startswith("hf:"):
+        return HFTranscriber(model[3:])
+    return WhisperTranscriber(model, device="cpu")
+
+
 def build_app(
     my_hotkey: str,
     transcriber: Transcriber,
@@ -91,7 +113,7 @@ def main() -> None:  # pragma: no cover - needs a chain and a model
     ap.add_argument("--netuid", type=int, required=True)
     ap.add_argument("--network", default="test")
     ap.add_argument("--wallet", required=True, help="coldkey/hotkey")
-    ap.add_argument("--model", default="small")
+    ap.add_argument("--model", default="small", help="faster-whisper name, or hf:<repo> for a Transformers checkpoint")
     ap.add_argument("--port", type=int, default=8091)
     ap.add_argument("--public-ip", required=True)
     args = ap.parse_args()
@@ -109,7 +131,7 @@ def main() -> None:  # pragma: no cover - needs a chain and a model
         cache.update({n.hotkey: bt.CRYPTO_SR25519 for n in mg.neurons if n.validator_permit})
 
     refresh()
-    app = build_app(me, WhisperTranscriber(args.model), lambda: cache)
+    app = build_app(me, load_transcriber(args.model), lambda: cache)
 
     @app.on_event("startup")
     async def _periodic() -> None:

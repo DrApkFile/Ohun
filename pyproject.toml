@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = ["bittensor>=11.3", "fastapi", "uvicorn", "httpx", "numpy", "soundfile", "jiwer>=4", "pydantic>=2"]
 
 [project.optional-dependencies]
-miner = ["faster-whisper"]
+miner = ["faster-whisper", "transformers"]
 dev = ["pytest", "pytest-asyncio"]
 
 [project.scripts]

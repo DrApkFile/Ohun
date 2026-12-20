@@ -27,7 +27,7 @@ import numpy as np
 import uvicorn
 from bittensor.keyfiles import Keypair
 
-from ohun.miner import WhisperTranscriber, build_app
+from ohun.miner import build_app, load_transcriber
 from ohun.validator import Miner, load_manifest, run_round
 
 
@@ -181,7 +181,7 @@ async def main(args) -> int:
         for i, (name, w) in enumerate(miners_w.items()):
             port = 8091 + i
             t0 = time.time()
-            transcriber = WhisperTranscriber(models[name], device="cpu")
+            transcriber = load_transcriber(models[name])
             evidence.setdefault("model_load_seconds", {})[name] = round(time.time() - t0, 1)
             servers.append(serve_miner(build_app(w.hotkey.ss58_address, transcriber, trusted), port))
             await execute(chain, bt.ServeAxon(netuid=netuid, ip=args.axon_ip, port=port), w,
@@ -312,8 +312,8 @@ if __name__ == "__main__":
     ap.add_argument("--evidence", default="evidence/localnet_run.json")
     ap.add_argument("--rounds", type=int, default=8)
     ap.add_argument("--seed", type=int, default=20261220)
-    ap.add_argument("--model-a", default="tiny")
-    ap.add_argument("--model-b", default="base")
+    ap.add_argument("--model-a", default="base")
+    ap.add_argument("--model-b", default="hf:oluwagbotty/whisper-small-yoruba")
     ap.add_argument("--axon-ip", default="auto",
                     help="IP the miners publish on chain; 'auto' = this host's primary address "
                          "(the chain rejects loopback addresses)")

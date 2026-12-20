@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from .audio import load_wave
-from .miner import WhisperTranscriber
+from .miner import load_transcriber
 from .validator import load_manifest
 
 
@@ -18,7 +18,7 @@ def main() -> None:  # pragma: no cover - needs model weights
     ap.add_argument("--model", default="small")
     ap.add_argument("--out", default="evidence/baseline.json")
     args = ap.parse_args()
-    model = WhisperTranscriber(args.model)
+    model = load_transcriber(args.model)
     out = {}
     for clip in load_manifest(args.manifest):
         out[clip.clip_id] = {"model": f"whisper-{args.model}", "transcript": model.transcribe(load_wave(clip.audio_path), clip.pair)}

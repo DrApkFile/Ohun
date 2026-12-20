@@ -106,13 +106,26 @@ async def main(args) -> int:
         evidence["netuid"] = netuid
 
         await execute(chain, bt.StartCall(netuid=netuid), owner, gates, "start call", retries=40, pause=3)
-        for name, value in [("commit_reveal_weights_enabled", False), ("weights_rate_limit", 0)]:
-            r = await chain.execute(bt.SetHyperparameter(netuid=netuid, name=name, value=value), owner)
-            evidence.setdefault("hyperparameters", {})[name] = result_dict(r)
+        # Local run only: weights in the clear so they can be read back at once,
+        # a short tempo so an epoch passes inside CI, and registration
+        # collateral on so each miner hotkey locks stake (the anti-clone bond).
+        for name, value in [("commit_reveal_weights_enabled", False), ("tempo", 30),
+                            ("collateral_lock_share", args.collateral_share)]:
+            try:
+                r = await chain.execute(bt.SetHyperparameter(netuid=netuid, name=name, value=value), owner)
+                evidence.setdefault("hyperparameters", {})[name] = {"value": value, **result_dict(r)}
+                gates.record(f"set {name}", r.success, result_dict(r))
+            except Exception as exc:
+                gates.record(f"set {name}", False, repr(exc))
 
         for label, w in [("validator", validator)] + list(miners_w.items()):
             await execute(chain, bt.BurnedRegister(netuid=netuid, hotkey_ss58=w.hotkey.ss58_address), w,
                           gates, f"register {label}", retries=5)
+        mg0 = await chain.subnets.metagraph(netuid, commitments=False)
+        evidence["collateral_after_registration"] = {
+            n.uid: {"hotkey": n.hotkey, "locked": str(n.collateral_locked), "min": str(n.collateral_min)}
+            for n in mg0.neurons
+        }
         await execute(chain, bt.AddStake(hotkey_ss58=validator.hotkey.ss58_address, netuid=netuid, amount_tao=500),
                       validator, gates, "stake validator", retries=3)
 
@@ -218,4 +231,5 @@ if __name__ == "__main__":
     ap.add_argument("--model-b", default="base")
     ap.add_argument("--axon-ip", default="127.0.0.1")
     ap.add_argument("--epoch-timeout", type=float, default=600)
+    ap.add_argument("--collateral-share", type=float, default=0.5)
     raise SystemExit(asyncio.run(main(ap.parse_args())))

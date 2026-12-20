@@ -14,8 +14,11 @@ Three rules, all preregistered:
 
 from __future__ import annotations
 
+import json
+import os
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .scoring import normalise
 
@@ -63,6 +66,27 @@ class MovingScores:
     def forget(self, uid: int) -> None:
         """Call when a uid changes hotkey, so a new miner starts from zero."""
         self.values.pop(uid, None)
+
+    def save(self, path: str | Path, hotkeys: dict[int, str]) -> None:
+        """Write scores with the hotkey each uid had, atomically, so a
+        restarted validator resumes instead of starting every miner at zero."""
+        data = {"alpha": self.alpha, "scores": {str(u): v for u, v in self.values.items()},
+                "hotkeys": {str(u): h for u, h in hotkeys.items()}}
+        tmp = Path(f"{path}.tmp")
+        tmp.write_text(json.dumps(data))
+        os.replace(tmp, path)
+
+    @classmethod
+    def load(cls, path: str | Path, hotkeys: dict[int, str]) -> "MovingScores":
+        """Read saved scores, dropping any uid whose hotkey has changed since."""
+        p = Path(path)
+        if not p.exists():
+            return cls()
+        data = json.loads(p.read_text())
+        saved_keys = data.get("hotkeys", {})
+        values = {int(u): float(v) for u, v in data["scores"].items()
+                  if hotkeys.get(int(u)) is not None and saved_keys.get(u) == hotkeys.get(int(u))}
+        return cls(alpha=float(data.get("alpha", EMA_ALPHA)), values=values)
 
     def weights(self) -> dict[int, float]:
         total = sum(v for v in self.values.values() if v > 0)

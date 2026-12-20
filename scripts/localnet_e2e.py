@@ -28,6 +28,7 @@ import uvicorn
 from bittensor.keyfiles import Keypair
 
 from ohun.miner import build_app, load_transcriber
+from ohun.incentive import MovingScores
 from ohun.validator import Miner, load_manifest, run_round
 
 
@@ -181,10 +182,11 @@ async def main(args) -> int:
             return trusted_cache["map"]
 
         servers = []
+        transcribers = {}
         for i, (name, w) in enumerate(miners_w.items()):
             port = 8091 + i
             t0 = time.time()
-            transcriber = load_transcriber(models[name])
+            transcriber = transcribers[name] = load_transcriber(models[name])
             evidence.setdefault("model_load_seconds", {})[name] = round(time.time() - t0, 1)
             servers.append(serve_miner(build_app(w.hotkey.ss58_address, transcriber, trusted), port))
             await execute(chain, bt.ServeAxon(netuid=netuid, ip=args.axon_ip, port=port), w,
@@ -216,6 +218,35 @@ async def main(args) -> int:
             for i in range(args.rounds):
                 clip = clips[i % len(clips)]
                 rounds.append(await run_round(http, validator, miners, clip, rng))
+            # Restart checks for our own processes. (The local chain image
+            # starts a fresh chain on restart, so chain persistence is probed
+            # separately in CI and recorded, not assumed.)
+            ema = MovingScores()
+            for r in rounds:
+                ema.update(r["final"])
+            hotkeys = {m.uid: m.hotkey for m in miners}
+            state_file = Path(args.evidence).with_name("scores.json")
+            state_file.parent.mkdir(parents=True, exist_ok=True)
+            ema.save(state_file, hotkeys)
+            resumed = MovingScores.load(state_file, hotkeys)
+            gates.record("validator resumes scores after restart", resumed.weights() == ema.weights(),
+                         {"before": ema.weights(), "after": resumed.weights()})
+            first = miners[0]
+            name0 = [k for k, w in miners_w.items() if w.hotkey.ss58_address == first.hotkey][0]
+            idx = list(miners_w).index(name0)
+            servers[idx].should_exit = True
+            for _ in range(100):
+                if not servers[idx].started or servers[idx].should_exit:
+                    break
+                await asyncio.sleep(0.1)
+            await asyncio.sleep(1.5)
+            down = await run_round(http, validator, [first], clips[0], rng)
+            servers[idx] = serve_miner(build_app(first.hotkey, transcribers[name0], trusted), 8091 + idx)
+            up = await run_round(http, validator, [first], clips[0], rng)
+            gates.record("stopped miner scores zero, restarted miner answers again",
+                         down["miners"][0]["transcript"] is None and up["miners"][0]["transcript"] is not None,
+                         {"while_down": down["final"], "after_restart": up["final"]})
+            evidence["restart_rounds"] = [down, up]
         answered = [m for r in rounds for m in r["miners"] if m["transcript"] is not None]
         # Every miner must answer signed requests; a late answer scoring zero
         # is the timeout rule working, so it is recorded, not failed.

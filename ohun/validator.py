@@ -130,12 +130,14 @@ async def serve(args: argparse.Namespace) -> None:  # pragma: no cover - needs a
     wallet = bt.Wallet(args.wallet)
     clips = load_manifest(args.manifest)
     rng = np.random.default_rng(secrets.randbits(64))
-    scores = MovingScores()
+    state = Path(args.state)
     evidence = Path(args.evidence)
     evidence.parent.mkdir(parents=True, exist_ok=True)
     seen_hotkeys: dict[int, str] = {}
     async with bt.Subtensor(args.network) as chain, httpx.AsyncClient() as http:
         signer = await bt.http_auth.prepare_signer(wallet, client=chain)
+        first = await chain.subnets.metagraph(args.netuid, commitments=False)
+        scores = MovingScores.load(state, {n.uid: n.hotkey for n in first.neurons})
         rounds = 0
         while True:
             mg = await chain.subnets.metagraph(args.netuid, commitments=False)
@@ -153,6 +155,7 @@ async def serve(args: argparse.Namespace) -> None:  # pragma: no cover - needs a
                 scores.update(record["final"])
                 with evidence.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                scores.save(state, seen_hotkeys)
                 rounds += 1
                 if rounds % args.rounds_per_weight == 0 and scores.weights():
                     result = await chain.execute(
@@ -169,6 +172,7 @@ def main() -> None:  # pragma: no cover
     ap.add_argument("--wallet", required=True, help="coldkey/hotkey")
     ap.add_argument("--manifest", required=True, help="held-out clips, JSONL")
     ap.add_argument("--evidence", default="evidence/rounds.jsonl")
+    ap.add_argument("--state", default="evidence/scores.json", help="moving scores, kept across restarts")
     ap.add_argument("--rounds-per-weight", type=int, default=10)
     ap.add_argument("--pause", type=float, default=12.0)
     asyncio.run(serve(ap.parse_args()))

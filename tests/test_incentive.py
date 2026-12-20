@@ -34,3 +34,23 @@ def test_forgotten_uid_restarts_from_zero():
     m.update({5: 1.0})
     m.forget(5)
     assert m.weights() == {}
+
+
+def test_A07_restarted_validator_resumes_scores(tmp_path):
+    m = MovingScores()
+    m.update({1: 0.9, 2: 0.1})
+    m.save(tmp_path / "s.json", {1: "hk1", 2: "hk2"})
+    back = MovingScores.load(tmp_path / "s.json", {1: "hk1", 2: "hk2"})
+    assert back.weights() == m.weights()
+
+
+def test_A07_saved_score_is_dropped_when_the_uid_changed_hotkey(tmp_path):
+    m = MovingScores()
+    m.update({1: 0.9, 2: 0.1})
+    m.save(tmp_path / "s.json", {1: "hk1", 2: "hk2"})
+    back = MovingScores.load(tmp_path / "s.json", {1: "hk1", 2: "someone-else"})
+    assert set(back.values) == {1}
+
+
+def test_missing_state_file_starts_empty(tmp_path):
+    assert MovingScores.load(tmp_path / "none.json", {}).weights() == {}

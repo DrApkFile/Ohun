@@ -109,8 +109,11 @@ async def main(args) -> int:
         # Local run only: weights in the clear so they can be read back at once,
         # a short tempo so an epoch passes inside CI, and registration
         # collateral on so each miner hotkey locks stake (the anti-clone bond).
-        for name, value in [("commit_reveal_weights_enabled", False), ("tempo", 360),
-                            ("collateral_lock_share", args.collateral_share)]:
+        params = [("commit_reveal_weights_enabled", False), ("tempo", 360),
+                  ("collateral_lock_share", args.collateral_share)]
+        if args.register == "pow":
+            params += [("network_pow_registration_allowed", True), ("max_difficulty", args.pow_difficulty)]
+        for name, value in params:
             # Owner admin calls are refused in the protected window at the end
             # of each tempo, so retry until the window has passed.
             try:
@@ -123,8 +126,18 @@ async def main(args) -> int:
         for label, w in [("validator", validator)] + list(miners_w.items()):
             # Burned registration must go through the MEV shield (runtime rule);
             # the SDK default handles it. See the 12-second-block note in CI.
-            await execute(chain, bt.BurnedRegister(netuid=netuid, hotkey_ss58=w.hotkey.ss58_address), w,
-                          gates, f"register {label}", retries=5, shielded=args.shielded)
+            if args.register == "burn":
+                await execute(chain, bt.BurnedRegister(netuid=netuid, hotkey_ss58=w.hotkey.ss58_address), w,
+                              gates, f"register {label}", retries=5, shielded=args.shielded)
+            else:
+                # Proof-of-work registration: fee-free, no burn, so no collateral
+                # is locked; used where shielded burn registration can't land.
+                try:
+                    intent = await chain.mine_pow_registration(
+                        netuid, w.hotkey.ss58_address, w.coldkey.ss58_address, max_seconds=240)
+                    await execute(chain, intent, w, gates, f"register {label} (pow)", retries=1, shielded=False)
+                except Exception as exc:
+                    gates.record(f"register {label} (pow)", False, repr(exc))
         mg0 = await chain.subnets.metagraph(netuid, commitments=False)
         evidence["collateral_after_registration"] = {
             n.uid: {"hotkey": n.hotkey, "locked": str(n.collateral_locked), "min": str(n.collateral_min)}
@@ -202,7 +215,7 @@ async def main(args) -> int:
             evidence["weights_on_chain"] = str(stored)
             gates.record("weights stored on chain", bool(stored), str(stored))
             if not args.wait_epoch:
-                evidence["epoch"] = "not awaited in this run (tempo 360 blocks at 12 s); see the epoch job"
+                evidence["epoch"] = "not awaited in this run"
             else:
               try:
                 await chain.wait_for_epoch(netuid, timeout=args.epoch_timeout)
@@ -241,6 +254,8 @@ if __name__ == "__main__":
     ap.add_argument("--axon-ip", default="127.0.0.1")
     ap.add_argument("--epoch-timeout", type=float, default=5400)
     ap.add_argument("--wait-epoch", action="store_true")
+    ap.add_argument("--register", choices=["burn", "pow"], default="burn")
+    ap.add_argument("--pow-difficulty", type=int, default=10_000)
     ap.add_argument("--collateral-share", type=float, default=0.5)
     ap.add_argument("--shielded", action=argparse.BooleanOptionalAction, default=None)
     raise SystemExit(asyncio.run(main(ap.parse_args())))

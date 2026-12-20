@@ -16,21 +16,22 @@ jobs:
 
   localnet:
     # The real system: a local Bittensor chain from the official image, real
-    # Whisper models, real FLEURS Yoruba clips, real weights on chain.
+    # Whisper models, real FLEURS Yoruba clips, real weights on chain, one epoch.
+    # Fast blocks; neurons register by proof of work (see localnet-shielded).
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     env:
       CHAIN_IMAGE: ghcr.io/raofoundation/subtensor-localnet:devnet
-    steps:
+      OHUN_E2E_ARGS: --register pow --wait-epoch --epoch-timeout 900
+      CHAIN_BLOCKS: "True"
+    steps: &localnet_steps
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev,miner]" huggingface_hub
       - name: Start local chain
         run: |
-          # 12-second blocks: burned registration must go through the MEV shield,
-          # whose 8-block era is too short to land with 0.25-second blocks.
-          docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE" False
+          docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE" "$CHAIN_BLOCKS"
           # An open port is not a ready node: wait for a real RPC answer.
           for i in $(seq 1 90); do
             for port in 9944 9945; do
@@ -43,17 +44,27 @@ jobs:
             sleep 2
           done
           docker logs --tail 30 local_chain
-          docker inspect --format '{{.Image}}' local_chain > chain_image_id.txt
       - name: Fetch clips
         run: python scripts/fetch_clips.py --limit 12
       - name: Verify
         run: bash scripts/verify.sh
-        env:
-          OHUN_E2E_ARGS: ${{ github.event_name == 'workflow_dispatch' && '--wait-epoch' || '' }}
       - if: always()
         run: docker logs local_chain > evidence/chain.log 2>&1 || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidence
+          name: evidence-${{ github.job }}
           path: evidence/
+
+  localnet-shielded:
+    # Burned registration (MEV-shielded, collateral locked) needs 12-second
+    # blocks: the shield's 8-block era is too short on fast blocks. Slow, so
+    # it runs on demand.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CHAIN_IMAGE: ghcr.io/raofoundation/subtensor-localnet:devnet
+      OHUN_E2E_ARGS: --register burn
+      CHAIN_BLOCKS: "False"
+    steps: *localnet_steps

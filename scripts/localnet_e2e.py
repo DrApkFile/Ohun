@@ -115,15 +115,14 @@ async def main(args) -> int:
             # of each tempo, so retry until the window has passed.
             try:
                 r = await execute(chain, bt.SetHyperparameter(netuid=netuid, name=name, value=value), owner,
-                                  gates, f"set {name}", retries=30, pause=2)
+                                  gates, f"set {name}", retries=40, pause=6)
                 evidence.setdefault("hyperparameters", {})[name] = {"value": value, **result_dict(r)}
             except Exception as exc:
                 gates.record(f"set {name}", False, repr(exc))
 
         for label, w in [("validator", validator)] + list(miners_w.items()):
-            # The SDK routes registration through the MEV shield by default; on
-            # a local chain the shielded copy expired before inclusion, so the
-            # local run submits it in the clear (testnet keeps the default).
+            # Burned registration must go through the MEV shield (runtime rule);
+            # the SDK default handles it. See the 12-second-block note in CI.
             await execute(chain, bt.BurnedRegister(netuid=netuid, hotkey_ss58=w.hotkey.ss58_address), w,
                           gates, f"register {label}", retries=5, shielded=args.shielded)
         mg0 = await chain.subnets.metagraph(netuid, commitments=False)
@@ -202,13 +201,17 @@ async def main(args) -> int:
             stored = await chain.query(("SubtensorModule", "Weights"), [netuid, v.uid])
             evidence["weights_on_chain"] = str(stored)
             gates.record("weights stored on chain", bool(stored), str(stored))
-            try:
+            if not args.wait_epoch:
+                evidence["epoch"] = "not awaited in this run (tempo 360 blocks at 12 s); see the epoch job"
+            else:
+              try:
                 await chain.wait_for_epoch(netuid, timeout=args.epoch_timeout)
                 after = await chain.subnets.metagraph(netuid, commitments=False)
                 evidence["incentive_after_epoch"] = {n.uid: n.incentive for n in after.neurons}
+                evidence["collateral_after_epoch"] = {n.uid: str(n.collateral_locked) for n in after.neurons}
                 gates.record("miners earned incentive", any(after.neuron(m.uid).incentive > 0 for m in miners),
                              evidence["incentive_after_epoch"])
-            except Exception as exc:  # recorded, never hidden
+              except Exception as exc:  # recorded, never hidden
                 gates.record("epoch observed", False, repr(exc))
         for s in servers:
             s.should_exit = True
@@ -236,7 +239,8 @@ if __name__ == "__main__":
     ap.add_argument("--model-a", default="tiny")
     ap.add_argument("--model-b", default="base")
     ap.add_argument("--axon-ip", default="127.0.0.1")
-    ap.add_argument("--epoch-timeout", type=float, default=600)
+    ap.add_argument("--epoch-timeout", type=float, default=5400)
+    ap.add_argument("--wait-epoch", action="store_true")
     ap.add_argument("--collateral-share", type=float, default=0.5)
-    ap.add_argument("--shielded", action=argparse.BooleanOptionalAction, default=False)
+    ap.add_argument("--shielded", action=argparse.BooleanOptionalAction, default=None)
     raise SystemExit(asyncio.run(main(ap.parse_args())))

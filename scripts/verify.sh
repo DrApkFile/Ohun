@@ -14,7 +14,7 @@ sys.exit(0 if s.connect_ex((u.hostname, u.port or 9944)) == 0 else 1)
 PY
 then
   [ -f data/manifest.jsonl ] || python scripts/fetch_clips.py --limit 12
-  python scripts/localnet_e2e.py
+  python scripts/localnet_e2e.py ${OHUN_E2E_ARGS:-}
 else
   echo "No local chain on 127.0.0.1:9944; skipped the localnet run." | tee evidence/localnet_skipped.txt
 fi

@@ -18,7 +18,7 @@ jobs:
     # The real system: a local Bittensor chain from the official image, real
     # Whisper models, real FLEURS Yoruba clips, real weights on chain.
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       CHAIN_IMAGE: ghcr.io/raofoundation/subtensor-localnet:devnet
     steps:
@@ -28,7 +28,9 @@ jobs:
       - run: pip install -e ".[dev,miner]" huggingface_hub
       - name: Start local chain
         run: |
-          docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE"
+          # 12-second blocks: burned registration must go through the MEV shield,
+          # whose 8-block era is too short to land with 0.25-second blocks.
+          docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE" False
           # An open port is not a ready node: wait for a real RPC answer.
           for i in $(seq 1 90); do
             for port in 9944 9945; do
@@ -46,6 +48,8 @@ jobs:
         run: python scripts/fetch_clips.py --limit 12
       - name: Verify
         run: bash scripts/verify.sh
+        env:
+          OHUN_E2E_ARGS: ${{ github.event_name == 'workflow_dispatch' && '--wait-epoch' || '' }}
       - if: always()
         run: docker logs local_chain > evidence/chain.log 2>&1 || true
       - if: always()

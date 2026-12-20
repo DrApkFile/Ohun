@@ -34,7 +34,7 @@ jobs:
       - name: Fetch clips
         run: python scripts/fetch_clips.py --limit 12
       - name: Verify
-        run: ./scripts/verify.sh
+        run: bash scripts/verify.sh
       - if: always()
         run: docker logs local_chain > evidence/chain.log 2>&1 || true
       - if: always()

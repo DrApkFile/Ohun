@@ -74,7 +74,7 @@ async def execute(chain, intent, wallet, gates: Gates, name: str, retries: int =
 
 
 def serve_miner(app, port: int) -> uvicorn.Server:
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(app, host="0.0.0.0", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
     for _ in range(100):
         if server.started:
@@ -83,9 +83,21 @@ def serve_miner(app, port: int) -> uvicorn.Server:
     raise RuntimeError(f"miner on port {port} did not start")
 
 
+def primary_ip() -> str:
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("192.0.2.1", 9))  # no packet is sent; picks the outbound interface
+        return s.getsockname()[0]
+    finally:
+        s.close()
+
+
 async def main(args) -> int:
     gates = Gates()
-    evidence: dict = {"started": time.time(), "network": args.network}
+    if args.axon_ip == "auto":
+        args.axon_ip = primary_ip()
+    evidence: dict = {"started": time.time(), "network": args.network, "axon_ip": args.axon_ip}
     alice = Keypair.create_from_uri("//Alice")
     owner, validator = dev_wallet("Owner"), dev_wallet("Validator")
     miners_w = {name: dev_wallet(name) for name in ("MinerA", "MinerB")}
@@ -251,7 +263,9 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=20261220)
     ap.add_argument("--model-a", default="tiny")
     ap.add_argument("--model-b", default="base")
-    ap.add_argument("--axon-ip", default="127.0.0.1")
+    ap.add_argument("--axon-ip", default="auto",
+                    help="IP the miners publish on chain; 'auto' = this host's primary address "
+                         "(the chain rejects loopback addresses)")
     ap.add_argument("--epoch-timeout", type=float, default=5400)
     ap.add_argument("--wait-epoch", action="store_true")
     ap.add_argument("--register", choices=["burn", "pow"], default="burn")

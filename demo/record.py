@@ -31,6 +31,7 @@ window.topOf = (sel, off) => {
   return el.getBoundingClientRect().top + scrollY + (off || 0);
 };
 window.mark = (els, on) => els.forEach((e, i) => e && e.classList.toggle('hl', !!on[i]));
+true;
 """
 
 

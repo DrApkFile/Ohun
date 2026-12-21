@@ -9,18 +9,31 @@ on:
   push:
     branches: [main]
     paths: ["demo/**"]
+permissions:
+  contents: write
 jobs:
-  picture:
+  video:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter fonts-jetbrains-mono
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install playwright piper-tts huggingface_hub numpy soundfile && python -m playwright install --with-deps chromium
+      - name: AI narration, line by line
+        run: |
+          python -c "from huggingface_hub import hf_hub_download as d; [d('rhasspy/piper-voices', f'en/en_US/lessac/high/en_US-lessac-high.onnx{x}', local_dir='voices') for x in ('', '.json')]"
+          python demo/narrate.py voices/en/en_US/lessac/high/en_US-lessac-high.onnx
       - name: Record the picture from the real page
         run: python demo/record.py "${{ github.event.inputs.live_url }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: demo-picture
-          path: demo/build/picture.mp4
+      - name: Mix voice, music and subtitles
+        run: python demo/mix.py demo/build/picture.mp4 demo/build/ohun-demo.mp4
+      - name: Publish to the video branch
+        run: |
+          mkdir out && cp demo/build/ohun-demo.mp4 demo/timeline.json out/
+          cd out
+          git init -q -b video
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Demo video from run ${GITHUB_RUN_ID} (${GITHUB_SHA::7})"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" video

@@ -10,7 +10,7 @@ Demo video: — (coming)
 
 ## Try it in 30 seconds
 
-Open the judge page: — (link after testnet launch). Press play on a voice note. On the left, a stock speech model; on the right, the best miner on the subnet, live on Bittensor testnet. Every Yoruba word is marked green when it was written correctly, tone marks included, and red when it wasn't. No wallet, no account.
+Open the judge page: [ohun-web.vercel.app](https://ohun-web.vercel.app). Press play on a voice note. On the left, a stock speech model; on the right, the best miner on the subnet, live on Bittensor testnet. Every Yoruba word is marked green when it was written correctly, tone marks included, and red when it wasn't. No wallet, no account.
 
 Testnet NetUID: **753** (Bittensor testnet, registered Dec 21 2026).
 

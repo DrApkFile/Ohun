@@ -10,3 +10,4 @@ AGENTS.md
 data_demo/
 *.egg-info/
 demo/build/
+public/

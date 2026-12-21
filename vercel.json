@@ -2,8 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo no install needed",
-  "buildCommand": "echo static page, nothing to build",
-  "outputDirectory": "web",
+  "buildCommand": "rm -rf public && mkdir public && if [ -d web ]; then cp -r web/. public/; else cp -r index.html data.json ohun-mark.svg clips public/; fi",
+  "outputDirectory": "public",
   "cleanUrls": true,
-  "headers": [{ "source": "/clips/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }]
+  "headers": [
+    {
+      "source": "/clips/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }

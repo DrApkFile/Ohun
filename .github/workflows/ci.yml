@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r requirements.lock && pip install -e . --no-deps && pip install huggingface_hub playwright
+      - run: pip install -r requirements.lock && pip install -e . --no-deps && pip install huggingface_hub playwright pyarrow
       - name: Start local chain
         run: |
           docker run -d --name local_chain -p 9944:9944 -p 9945:9945 "$CHAIN_IMAGE" "$CHAIN_BLOCKS"

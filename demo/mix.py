@@ -76,7 +76,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Inter,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H3010100E,0,0,0,0,100,100,0,0,3,14,0,2,260,260,64,1
+Style: Sub,Inter,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H3010100E,0,0,0,0,100,100,0,0,3,12,0,2,260,260,44,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

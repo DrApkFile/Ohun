@@ -5,7 +5,7 @@
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; }
   body { background:var(--bg); color:var(--ink); font-family:Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow:hidden; }
-  .scene { position:absolute; inset:0; display:none; padding:72px 96px; }
+  .scene { position:absolute; inset:0; display:none; padding:56px 96px 130px; }
   .scene.on { display:flex; flex-direction:column; justify-content:center; }
   .eyebrow { font-size:15px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
   .orb { position:absolute; right:-200px; top:-160px; width:620px; height:620px; border-radius:50%;
@@ -13,11 +13,11 @@
   .fade { opacity:0; transform:translateY(14px); transition:none; }
 
   /* problem */
-  .big { font-size:180px; font-weight:800; letter-spacing:-.06em; line-height:.9; }
+  .big { font-size:150px; font-weight:800; letter-spacing:-.06em; line-height:.9; }
   .big span { color:var(--sun); }
   .claim { font-size:34px; font-weight:600; letter-spacing:-.02em; max-width:28ch; margin-top:20px; line-height:1.2; }
-  .src { font-size:16px; color:var(--muted); margin-top:26px; }
-  .vs { display:flex; gap:22px; margin-top:34px; }
+  .src { font-size:16px; color:var(--muted); margin-top:14px; }
+  .vs { display:flex; gap:22px; margin-top:26px; }
   .chip { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 20px; font-size:19px; min-width:250px; }
   .chip b { display:block; font-size:30px; letter-spacing:-.03em; margin-top:4px; }
   .chip.dark { background:var(--ink); color:#fff; border-color:var(--ink); }
@@ -59,11 +59,11 @@
   <div class="eyebrow fade" data-at="0">Mixed English and Yoruba speech</div>
   <div class="big fade" data-at="0.4"><span id="count">0</span>%</div>
   <div class="claim fade" data-at="1.2">of the Yoruba words wrong, for almost every speech model tested, Whisper-large-v3 included.</div>
+  <div class="src fade" data-at="2">Source: arXiv 2609.11786, September 2026</div>
   <div class="vs">
     <div class="chip fade" data-at="9.5">Plain word error rate<b>66 to 75%</b></div>
     <div class="chip dark fade" data-at="10.5">Yoruba words wrong<b>96.6% or more</b></div>
   </div>
-  <div class="src fade" data-at="2">Source: arXiv 2609.11786, September 2026</div>
 </div>
 
 <div class="scene" id="chain">

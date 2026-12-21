@@ -18,7 +18,9 @@ try:
             page = browser.new_page(viewport={"width": width, "height": 900})
             page.goto("http://127.0.0.1:8765/index.html")
             page.wait_for_selector(".clip")
+            page.wait_for_timeout(500)
             page.screenshot(path=f"{site}/{name}", full_page=False)
+            page.screenshot(path=f"{site}/{name.replace('.png', '-full.png')}", full_page=True)
             overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
             print(name, "horizontal overflow:", overflow)
             if overflow and width == 390:

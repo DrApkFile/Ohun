@@ -1,7 +1,8 @@
 """Judge page: hear a real voice note, see who got the Yoruba words right.
 
-Reads two files the validator and the baseline script write, plus the live
-testnet metagraph. Read-only: no wallet, no account, nothing to sign.
+Serves the same page as the static site, built live from the validator's run
+record, plus the live testnet metagraph. Read-only: no wallet, no account,
+nothing to sign.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 
 from .scoring import score
+from .site_data import page_data
 
 STATIC = Path(__file__).parent / "judge_static"
 
@@ -25,12 +27,26 @@ def latest_rounds(evidence: Path, limit: int = 50) -> list[dict]:
     return [json.loads(l) for l in lines if l.strip()]
 
 
-def build_app(evidence: Path, baseline: Path, audio_dir: Path, metagraph=None) -> FastAPI:
+def build_app(evidence: Path, baseline: Path, audio_dir: Path, metagraph=None, run: Path | None = None) -> FastAPI:
     app = FastAPI(title="Ohùn", docs_url=None, redoc_url=None)
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:
-        return (STATIC / "index.html").read_text(encoding="utf-8")
+        return (STATIC / "site.html").read_text(encoding="utf-8")
+
+    @app.get("/ohun-mark.svg")
+    def mark():
+        return FileResponse(STATIC / "ohun-mark.svg", media_type="image/svg+xml")
+
+    @app.get("/data.json")
+    def data() -> dict:
+        if run is None or not run.exists():
+            raise HTTPException(404, "no run record yet")
+        return page_data(json.loads(run.read_text(encoding="utf-8")), audio_dir.parent)
+
+    @app.get("/clips/{clip_id}.wav")
+    def clip_audio(clip_id: str):
+        return audio(clip_id)
 
     @app.get("/api/clips")
     def clips() -> list[dict]:
@@ -108,12 +124,14 @@ def main() -> None:  # pragma: no cover
     ap.add_argument("--evidence", default="evidence/rounds.jsonl")
     ap.add_argument("--baseline", default="evidence/baseline.json")
     ap.add_argument("--audio-dir", default="data/clips")
+    ap.add_argument("--run", default="evidence/testnet_run.json", help="run record from scripts/testnet_round.py")
     ap.add_argument("--port", type=int, default=8080)
     args = ap.parse_args()
     chain = bt.Subtensor(args.network)
     app = build_app(
         Path(args.evidence), Path(args.baseline), Path(args.audio_dir),
         metagraph=lambda: chain.subnets.metagraph(args.netuid, commitments=False),
+        run=Path(args.run),
     )
     uvicorn.run(app, host="0.0.0.0", port=args.port)
 

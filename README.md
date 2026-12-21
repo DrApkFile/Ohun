@@ -1,4 +1,4 @@
-# Ohùn
+<p><img src="assets/ohun-logo.png" alt="Ohùn" height="56"></p>
 
 **You send a voice note in Lagos, half English and half Yoruba, and every big speech AI gets almost every Yoruba word wrong. Ohùn is a Bittensor subnet that pays miners only when they get those words right.**
 

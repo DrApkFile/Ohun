@@ -1,0 +1,208 @@
+{
+ "duration": 142.912,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "end": 12.202,
+   "lead": 0.6
+  },
+  {
+   "id": "problem",
+   "start": 12.202,
+   "end": 28.459,
+   "lead": 0.3
+  },
+  {
+   "id": "idea",
+   "start": 28.459,
+   "end": 39.314,
+   "lead": 0.3
+  },
+  {
+   "id": "listen",
+   "start": 39.314,
+   "end": 60.947,
+   "lead": 6.0
+  },
+  {
+   "id": "mechanism",
+   "start": 60.947,
+   "end": 72.617,
+   "lead": 0.3
+  },
+  {
+   "id": "guards",
+   "start": 72.617,
+   "end": 88.095,
+   "lead": 0.3
+  },
+  {
+   "id": "chain",
+   "start": 88.095,
+   "end": 99.497,
+   "lead": 0.3
+  },
+  {
+   "id": "result",
+   "start": 99.497,
+   "end": 113.71,
+   "lead": 0.3
+  },
+  {
+   "id": "ci",
+   "start": 113.71,
+   "end": 121.801,
+   "lead": 0.3
+  },
+  {
+   "id": "pairs",
+   "start": 121.801,
+   "end": 136.708,
+   "lead": 0.3
+  },
+  {
+   "id": "end",
+   "start": 136.708,
+   "end": 142.912,
+   "lead": 0.3
+  }
+ ],
+ "subtitles": [
+  {
+   "start": 0.6,
+   "end": 5.836,
+   "text": "In Lagos, a voice note is half English and half Yoruba, often in the same sentence."
+  },
+  {
+   "start": 6.186,
+   "end": 8.671,
+   "text": "Millions of people talk like this every day."
+  },
+  {
+   "start": 9.021,
+   "end": 11.052,
+   "text": "And speech AI drops the Yoruba."
+  },
+  {
+   "start": 12.502,
+   "end": 17.402,
+   "text": "This year, researchers tested the best speech models on mixed English and Yoruba speech."
+  },
+  {
+   "start": 17.752,
+   "end": 23.859,
+   "text": "Almost all of them, Whisper large included, got more than ninety-six percent of the Yoruba words wrong."
+  },
+  {
+   "start": 24.209,
+   "end": 27.309,
+   "text": "The gap is data and focus, not model size."
+  },
+  {
+   "start": 28.759,
+   "end": 32.694,
+   "text": "Ohùn is a Bittensor subnet that pays miners to close that gap."
+  },
+  {
+   "start": 33.044,
+   "end": 38.164,
+   "text": "Miners transcribe voice notes, and validators score them on the words AI usually misses."
+  },
+  {
+   "start": 45.314,
+   "end": 48.832,
+   "text": "That was a real voice note, scored live on Bittensor testnet."
+  },
+  {
+   "start": 49.182,
+   "end": 52.375,
+   "text": "Stock Whisper got three percent of its Yoruba words right."
+  },
+  {
+   "start": 52.725,
+   "end": 55.151,
+   "text": "The Yoruba-tuned miner got sixty percent."
+  },
+  {
+   "start": 55.501,
+   "end": 59.797,
+   "text": "Green words are right, tone marks included. Red words were missed."
+  },
+  {
+   "start": 61.247,
+   "end": 63.221,
+   "text": "The score counts the hard words most."
+  },
+  {
+   "start": 63.571,
+   "end": 67.402,
+   "text": "Seventy percent comes from the Yoruba words and thirty from the English."
+  },
+  {
+   "start": 67.752,
+   "end": 71.467,
+   "text": "A miner that only hears English can't score above zero point three."
+  },
+  {
+   "start": 72.917,
+   "end": 77.317,
+   "text": "Every clip is changed slightly before it goes out, so it can't be looked up."
+  },
+  {
+   "start": 77.667,
+   "end": 82.811,
+   "text": "Only validators on chain can send requests, so miners can't call each other to copy."
+  },
+  {
+   "start": 83.161,
+   "end": 86.945,
+   "text": "And when two miners send the same answer, they split one reward."
+  },
+  {
+   "start": 88.395,
+   "end": 91.786,
+   "text": "This is the real run on testnet subnet seven five three."
+  },
+  {
+   "start": 92.136,
+   "end": 98.347,
+   "text": "Two miners serve real models, the validator sends ten voice notes, and the weights go on chain with commit-reveal."
+  },
+  {
+   "start": 99.797,
+   "end": 105.497,
+   "text": "Across those ten voice notes, stock Whisper got one percent of the Yoruba words and two percent of the weight."
+  },
+  {
+   "start": 105.847,
+   "end": 109.923,
+   "text": "The tuned model got thirty-six percent, and ninety-eight percent of the weight."
+  },
+  {
+   "start": 110.273,
+   "end": 112.56,
+   "text": "The chain paid the model that hears Yoruba."
+  },
+  {
+   "start": 114.01,
+   "end": 120.651,
+   "text": "And on every push, the whole subnet runs again on a fresh local chain, through a full epoch of Yuma Consensus."
+  },
+  {
+   "start": 122.101,
+   "end": 129.972,
+   "text": "Hundreds of millions of people switch languages mid-sentence: Hindi and English, Tagalog and English, Spanish and English."
+  },
+  {
+   "start": 130.322,
+   "end": 135.558,
+   "text": "In Ohùn, a new language pair is just a new test set. The incentive doesn't change."
+  },
+  {
+   "start": 137.008,
+   "end": 140.062,
+   "text": "Ohùn. Speech AI that hears both languages."
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+[
+"$ python scripts/testnet_round.py --netuid 753 --wallet-path ~/.bittensor/wallets --rounds 10",
+"",
+"OK   miner ohun-miner-a up with base",
+"OK   serve axon ohun-miner-a 192.0.2.2:8091   tx 8708700-0006",
+"OK   miner ohun-miner-b up with hf:oluwagbotty/whisper-small-yoruba",
+"OK   serve axon ohun-miner-b 192.0.2.2:8092   tx 8708704-0006",
+"OK   miners published on chain",
+"",
+"round silencio-yo-YORT_R043-0    block 8708707   uid1 0.02   uid2 0.42",
+"round silencio-yo-YORT_R049-0    block 8708711   uid1 0.01   uid2 0.48",
+"round silencio-yo-YORT_R046-0    block 8708712   uid1 0.04   uid2 0.17",
+"round silencio-yo-YORT_R001-0    block 8708715   uid1 0.00   uid2 0.23",
+"round silencio-yo-YORT_R039-1    block 8708715   uid1 0.00   uid2 0.07",
+"round silencio-yo-YORT_R005-0    block 8708718   uid1 0.02   uid2 0.25",
+"round silencio-yo-YORT_R045-3    block 8708721   uid1 0.00   uid2 0.34",
+"round silencio-yo-YORT_R033-4    block 8708723   uid1 0.00   uid2 0.67",
+"round silencio-yo-YORT_R027-0    block 8708726   uid1 0.01   uid2 0.30",
+"round silencio-yo-YORT_R047-3    block 8708729   uid1 0.00   uid2 0.46",
+"",
+"weights   uid1 0.022   uid2 0.978",
+"OK   set weights (commit-reveal)   tx 8708730-0006"
+]

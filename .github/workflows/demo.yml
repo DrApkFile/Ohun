@@ -1,0 +1,26 @@
+name: demo-video
+on:
+  workflow_dispatch:
+    inputs:
+      live_url:
+        description: "Live page address for the end card (optional)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["demo/**"]
+jobs:
+  picture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter fonts-jetbrains-mono
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Record the picture from the real page
+        run: python demo/record.py "${{ github.event.inputs.live_url }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-picture
+          path: demo/build/picture.mp4

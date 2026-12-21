@@ -1,0 +1,40 @@
+[
+ {"id": "hook", "lead": 0.6, "lines": [
+   "In Lagos, a voice note is half English and half Yoruba, often in the same sentence.",
+   "Millions of people talk like this every day.",
+   "And speech AI drops the Yoruba."]},
+ {"id": "problem", "lines": [
+   "This year, researchers tested the best speech models on mixed English and Yoruba speech.",
+   "Almost all of them, Whisper large included, got more than ninety-six percent of the Yoruba words wrong.",
+   "The gap is data and focus, not model size."]},
+ {"id": "idea", "lines": [
+   "Ohùn is a Bittensor subnet that pays miners to close that gap.",
+   "Miners transcribe voice notes, and validators score them on the words AI usually misses."]},
+ {"id": "listen", "lead": 6.0, "lines": [
+   "That was a real voice note, scored live on Bittensor testnet.",
+   "Stock Whisper got three percent of its Yoruba words right.",
+   "The Yoruba-tuned miner got sixty percent.",
+   "Green words are right, tone marks included. Red words were missed."]},
+ {"id": "mechanism", "lines": [
+   "The score counts the hard words most.",
+   "Seventy percent comes from the Yoruba words and thirty from the English.",
+   "A miner that only hears English can't score above zero point three."]},
+ {"id": "guards", "lines": [
+   "Every clip is changed slightly before it goes out, so it can't be looked up.",
+   "Only validators on chain can send requests, so miners can't call each other to copy.",
+   "And when two miners send the same answer, they split one reward."]},
+ {"id": "chain", "lines": [
+   "This is the real run on testnet subnet seven five three.",
+   "Two miners serve real models, the validator sends ten voice notes, and the weights go on chain with commit-reveal."]},
+ {"id": "result", "lines": [
+   "Across those ten voice notes, stock Whisper got one percent of the Yoruba words and two percent of the weight.",
+   "The tuned model got thirty-six percent, and ninety-eight percent of the weight.",
+   "The chain paid the model that hears Yoruba."]},
+ {"id": "ci", "lines": [
+   "And on every push, the whole subnet runs again on a fresh local chain, through a full epoch of Yuma Consensus."]},
+ {"id": "pairs", "lines": [
+   "Hundreds of millions of people switch languages mid-sentence: Hindi and English, Tagalog and English, Spanish and English.",
+   "In Ohùn, a new language pair is just a new test set. The incentive doesn't change."]},
+ {"id": "end", "tail": 2.5, "lines": [
+   "Ohùn. Speech AI that hears both languages."]}
+]

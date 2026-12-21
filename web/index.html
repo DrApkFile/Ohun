@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohùn · speech AI that hears both languages</title>
+<link rel="icon" href="ohun-mark.svg" type="image/svg+xml">
+<meta name="description" content="Ohùn is a Bittensor subnet that pays miners to transcribe mixed-language voice notes correctly, starting with English and Yoruba.">
+<style>
+  :root {
+    --bg:#f8f6f1; --surface:#ffffff; --soft:#f0ede6; --line:#e6e2d9;
+    --ink:#0e0e10; --ink-2:#3d3d40; --muted:#7a7873;
+    --hit:#127a45; --hit-bg:#e3f4ea; --miss:#b4271d; --miss-bg:#fbe6e3;
+    --sun-1:#ff7a45; --sun-2:#e8552a; --cream:#f5f3ee;
+    --radius:20px;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-wrap:anywhere; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+
+  nav { position:sticky; top:0; z-index:5; background:rgba(248,246,241,.82); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid transparent; }
+  nav.scrolled { border-bottom-color:var(--line); }
+  nav .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; gap:16px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; letter-spacing:-.02em; text-decoration:none; }
+  .mark { width:28px; height:28px; display:block; }
+  nav .links { display:flex; gap:22px; align-items:center; font-size:14px; color:var(--ink-2); }
+  nav .links a { text-decoration:none; }
+  nav .links a:hover { color:var(--ink); }
+  .btn { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 18px; border-radius:999px;
+    font:600 14px/1 inherit; text-decoration:none; border:1px solid var(--ink); white-space:nowrap; cursor:pointer; }
+  .btn.dark { background:var(--ink); color:#fff; }
+  .btn.light { background:transparent; color:var(--ink); border-color:var(--line); }
+  .btn.light:hover { border-color:var(--ink-2); }
+
+  .hero { position:relative; padding:88px 0 56px; overflow:hidden; }
+  .orb { position:absolute; right:-160px; top:-120px; width:560px; height:560px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 35% 35%, rgba(255,122,69,.5), rgba(255,122,69,.22) 45%, rgba(232,85,42,.10) 66%, transparent 72%);
+    filter:blur(30px); }
+  .pill { position:relative; display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:var(--surface);
+    border:1px solid var(--line); font-size:13px; color:var(--ink-2); }
+  .dot { width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 4px rgba(34,197,94,.15); }
+  h1 { position:relative; font-size:clamp(40px, 7vw, 76px); line-height:1.02; letter-spacing:-.045em; margin:22px 0 18px; max-width:12ch; font-weight:700; }
+  .sub { position:relative; font-size:clamp(17px, 2.1vw, 20px); color:var(--ink-2); max-width:40ch; margin:0 0 30px; }
+  .cta { position:relative; display:flex; gap:12px; flex-wrap:wrap; }
+
+  .compare { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:56px; }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:26px 26px 22px; min-width:0; }
+  .stat .who { font-size:14px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; }
+  .stat .num { font-size:clamp(52px, 8vw, 84px); font-weight:700; letter-spacing:-.05em; line-height:1; margin:14px 0 6px; }
+  .stat .what { color:var(--ink-2); font-size:15px; }
+  .stat.win { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .stat.win .who, .stat.win .what { color:rgba(255,255,255,.72); }
+  .bar { height:6px; border-radius:6px; background:var(--soft); margin-top:18px; overflow:hidden; }
+  .stat.win .bar { background:rgba(255,255,255,.14); }
+  .bar i { display:block; height:100%; border-radius:6px; background:var(--muted); }
+  .stat.win .bar i { background:linear-gradient(90deg, var(--sun-1), var(--sun-2)); }
+  .foot { position:relative; font-size:13px; color:var(--muted); margin-top:14px; }
+
+  section { padding:72px 0; }
+  .eyebrow { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  h2 { font-size:clamp(30px, 4.4vw, 46px); letter-spacing:-.035em; line-height:1.08; margin:0 0 14px; font-weight:700; }
+  .lede { color:var(--ink-2); max-width:56ch; margin:0 0 34px; font-size:17px; }
+
+  .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--muted); margin:-12px 0 26px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .sw { width:12px; height:12px; border-radius:4px; flex:none; }
+  .clip { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px; margin-bottom:16px; }
+  .player { display:flex; align-items:center; gap:16px; }
+  .play { flex:none; width:52px; height:52px; border-radius:50%; border:0; background:var(--ink); color:#fff; cursor:pointer;
+    display:grid; place-items:center; transition:transform .15s ease; }
+  .play:hover { transform:scale(1.05); }
+  .play svg { width:18px; height:18px; }
+  .wave { flex:1; min-width:0; height:52px; display:flex; align-items:center; gap:2px; cursor:pointer; }
+  .wave b { flex:1; min-width:1px; border-radius:2px; background:#d8d3c8; transition:background .1s; }
+  .wave b.on { background:var(--ink); }
+  .time { flex:none; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; width:40px; text-align:right; }
+  .answers { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+  .answers > * { min-width:0; }
+  .ans { background:var(--soft); border-radius:14px; padding:16px; }
+  .ans.win { background:#fbeee6; }
+  .ans h3 { margin:0; font-size:13px; color:var(--muted); font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+  .ans .score { font-size:28px; font-weight:700; letter-spacing:-.03em; margin:4px 0 10px; }
+  .ans .score small { font-size:14px; font-weight:500; color:var(--muted); letter-spacing:0; }
+  .words { line-height:2; font-size:15px; }
+  .tok { display:inline-block; padding:0 5px; border-radius:6px; }
+  .yo.hit { background:var(--hit-bg); color:var(--hit); }
+  .yo.miss { background:var(--miss-bg); color:var(--miss); text-decoration:line-through; text-decoration-thickness:1px; }
+  .en { color:var(--muted); }
+  details { margin-top:10px; font-size:13px; color:var(--muted); }
+  summary { cursor:pointer; }
+  details p { margin:6px 0 0; color:var(--ink-2); }
+  .more { display:flex; justify-content:center; margin-top:8px; }
+
+  .steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+  .step { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px; min-width:0; }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--soft); display:grid; place-items:center; font-weight:700; font-size:14px; }
+  .step h3 { font-size:17px; margin:16px 0 6px; letter-spacing:-.01em; }
+  .step p { margin:0; color:var(--ink-2); font-size:14.5px; }
+  .formula { margin-top:18px; background:var(--ink); color:#fff; border-radius:var(--radius); padding:22px 26px;
+    font-size:clamp(16px, 2.2vw, 20px); letter-spacing:-.01em; }
+  .formula span { color:var(--sun-1); font-weight:700; }
+
+  .proof { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px; min-width:0; }
+  .table { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th { white-space:nowrap; text-align:left; font-weight:600; color:var(--muted); font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; padding:0 10px 10px 0; }
+  td { padding:12px 10px 12px 0; border-top:1px solid var(--line); }
+  td.big { font-weight:700; }
+  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:10px 16px; font-size:14px; }
+  dt { color:var(--muted); }
+  dd { margin:0; font-variant-numeric:tabular-nums; min-width:0; }
+  code { font:13px ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft); padding:2px 6px; border-radius:6px; }
+
+  footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--muted); font-size:13px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+
+  @media (max-width:860px) {
+    .steps { grid-template-columns:1fr 1fr; }
+    .proof { grid-template-columns:1fr; }
+  }
+  @media (max-width:640px) {
+    .wrap { padding:0 18px; }
+    nav .links .hide-sm { display:none; }
+    .hero { padding:56px 0 36px; }
+    .orb { width:380px; height:380px; right:-180px; top:-80px; }
+    .compare, .answers, .steps { grid-template-columns:1fr; }
+    section { padding:52px 0; }
+    .clip { padding:16px; }
+    .play { width:46px; height:46px; }
+  }
+</style>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a class="brand" href="#"><img class="mark" src="ohun-mark.svg" alt="">Ohùn</a>
+  <div class="links">
+    <a class="hide-sm" href="#listen">Listen</a>
+    <a class="hide-sm" href="#how">How it works</a>
+    <a class="hide-sm" href="#proof">Proof</a>
+    <a class="btn light" href="https://github.com/DrApkFile/Ohun">GitHub</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="orb"></div>
+  <span class="pill"><span class="dot"></span><span id="live">Live on Bittensor testnet</span></span>
+  <h1>Speech AI that hears both languages.</h1>
+  <p class="sub">In Lagos a voice note is half English, half Yoruba, and speech AI drops the Yoruba. Ohùn is a Bittensor subnet that pays miners only for getting those words right.</p>
+  <div class="cta">
+    <a class="btn dark" href="#listen">Listen to the voice notes</a>
+    <a class="btn light" href="#how">How it works</a>
+  </div>
+  <div class="compare" id="compare"></div>
+  <div class="foot" id="compare-foot"></div>
+</div></header>
+
+<section id="listen"><div class="wrap">
+  <p class="eyebrow">Real voice notes</p>
+  <h2>Who got the Yoruba right?</h2>
+  <p class="lede">Each clip is a real person mixing Yoruba and English. The validator sent it, slightly altered, to every miner on the subnet and scored what came back against a human transcript.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--hit-bg);outline:1px solid var(--hit)"></i>Yoruba word written correctly, tone marks included</span>
+    <span><i class="sw" style="background:var(--miss-bg);outline:1px solid var(--miss)"></i>Yoruba word missed</span>
+    <span><i class="sw" style="background:var(--soft)"></i>English word</span>
+  </div>
+  <div id="clips"><p class="lede">Loading clips…</p></div>
+  <div class="more" id="more"></div>
+</div></section>
+
+<section id="how" style="background:var(--soft)"><div class="wrap">
+  <p class="eyebrow">How it works</p>
+  <h2>An open competition for the words AI misses.</h2>
+  <p class="lede">The gap is data and focus, not model size. A small model tuned on the right speech beats a giant one, so Ohùn pays whoever closes it.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>A held-out clip</h3><p>Validators draw a clip with a human transcript and change it slightly, so it can't be looked up.</p></div>
+    <div class="step"><div class="n">2</div><h3>Signed requests</h3><p>Every miner gets the same audio. Only validators on chain can ask, so miners can't copy each other.</p></div>
+    <div class="step"><div class="n">3</div><h3>Hard words count most</h3><p>The Yoruba words carry 70% of the score. Copies split one reward.</p></div>
+    <div class="step"><div class="n">4</div><h3>Weights on chain</h3><p>Scores become weights with commit-reveal, and Bittensor pays the miners.</p></div>
+  </div>
+  <div class="formula">reward = 1 − (<span>0.7</span> × Yoruba-word error + <span>0.3</span> × English-word error)</div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+  <p class="eyebrow">Proof</p>
+  <h2>Every number here comes from a run on chain.</h2>
+  <p class="lede">Nothing on this page is typed in by hand. The run record holds every transcript, score and chain transaction.</p>
+  <div class="proof">
+    <div class="card">
+      <h3 style="margin:0 0 14px">Bittensor testnet run</h3>
+      <div class="table"><table id="proof-table"></table></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 14px">Details</h3>
+      <dl id="proof-dl"></dl>
+    </div>
+  </div>
+  <div class="card" id="ci" style="margin-top:16px;display:none"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Ohùn · MIT licence · built for the 2026 Bittensor Global Hackathon</span>
+  <span id="credit"></span>
+</div></footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+const pct = (x) => x == null ? '—' : Math.round(x * 100) + '%';
+const mmss = (t) => { t = Math.max(0, t || 0); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+window.addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', scrollY > 8));
+
+let current = null;
+function stopCurrent() { if (current) { current.audio.pause(); current.btn.innerHTML = PLAY; } }
+
+function words(tokens, langs, hits) {
+  return tokens.map((t, i) => langs[i] === 'en' ? `<span class="tok en">${esc(t)}</span>`
+    : `<span class="tok yo ${hits && hits[i] ? 'hit' : 'miss'}">${esc(t)}</span>`).join(' ');
+}
+
+function clipCard(c, best) {
+  const el = document.createElement('div');
+  el.className = 'clip';
+  const bars = (c.peaks || []).map(p => `<b style="height:${Math.max(8, Math.round(p * 100))}%"></b>`).join('');
+  const rows = [...c.miners].sort((a, b) => (a.uid === best) - (b.uid === best)).map(m => `
+    <div class="ans ${m.uid === best ? 'win' : ''}">
+      <h3><span>${esc(m.model)}</span><span>uid ${m.uid}</span></h3>
+      <div class="score">${m.other_error == null ? 'No answer' : pct(1 - m.other_error)} <small>of Yoruba words right</small></div>
+      <div class="words">${words(c.tokens, c.langs, m.hits)}</div>
+      <details><summary>What it wrote</summary><p>“${esc(m.transcript)}”</p><p>Answered in ${m.seconds}s · score ${m.final_reward?.toFixed(2) ?? '—'}</p></details>
+    </div>`).join('');
+  el.innerHTML = `
+    <div class="player">
+      <button class="play" aria-label="Play voice note">${PLAY}</button>
+      <div class="wave">${bars}</div>
+      <span class="time">${mmss(c.duration)}</span>
+    </div>
+    <div class="answers">${rows}</div>`;
+  if (c.audio) {
+    const audio = new Audio(c.audio); audio.preload = 'none';
+    const btn = el.querySelector('.play'), bs = [...el.querySelectorAll('.wave b')], time = el.querySelector('.time');
+    const me = { audio, btn };
+    const toggle = () => {
+      if (current === me && !audio.paused) { audio.pause(); btn.innerHTML = PLAY; return; }
+      stopCurrent(); current = me; audio.play(); btn.innerHTML = PAUSE;
+    };
+    btn.onclick = toggle;
+    el.querySelector('.wave').onclick = (e) => {
+      const r = e.currentTarget.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+      const go = () => { audio.currentTime = f * (audio.duration || c.duration); };
+      if (audio.readyState < 1) { audio.addEventListener('loadedmetadata', go, { once: true }); audio.load(); } else go();
+      if (audio.paused) toggle();
+    };
+    audio.ontimeupdate = () => {
+      const f = audio.currentTime / (audio.duration || c.duration || 1);
+      bs.forEach((b, i) => b.classList.toggle('on', i / bs.length < f));
+      time.textContent = mmss(audio.currentTime);
+    };
+    audio.onended = () => { btn.innerHTML = PLAY; bs.forEach(b => b.classList.remove('on')); time.textContent = mmss(c.duration); };
+  } else {
+    el.querySelector('.play').disabled = true;
+  }
+  return el;
+}
+
+fetch('data.json').then(r => r.json()).then(d => {
+  const run = d.run, ms = run.miners;
+  const best = [...ms].sort((a, b) => (b.yoruba_right ?? -1) - (a.yoruba_right ?? -1))[0];
+  const worst = ms.find(m => m !== best);
+  const net = run.network === 'test' ? 'Bittensor testnet' : run.network;
+  $('#live').textContent = `Live on ${net} · subnet ${run.netuid}`;
+  const share = (m) => m.incentive != null ? `${pct(m.incentive)} of incentive` : m.weight != null ? `${pct(m.weight)} of the weight` : '';
+  $('#compare').innerHTML = [worst, best].filter(Boolean).map(m => `
+    <div class="stat ${m === best ? 'win' : ''}">
+      <div class="who"><span>${esc(m.model)}</span><span>${share(m)}</span></div>
+      <div class="num">${pct(m.yoruba_right)}</div>
+      <div class="what">of Yoruba words written correctly</div>
+      <div class="bar"><i style="width:${Math.max(1, Math.round((m.yoruba_right || 0) * 100))}%"></i></div>
+    </div>`).join('');
+  const day = run.finished ? new Date(run.finished * 1000).toUTCString().slice(5, 16) : '';
+  $('#compare-foot').textContent = `Averaged over ${best.rounds} real mixed-language voice notes on ${net}, subnet ${run.netuid}, ${day}.`;
+
+  const box = $('#clips'); box.innerHTML = '';
+  const SHOW = 4;
+  d.clips.forEach((c, i) => { const el = clipCard(c, best.uid); if (i >= SHOW) el.style.display = 'none'; box.appendChild(el); });
+  if (d.clips.length > SHOW) {
+    const b = document.createElement('button'); b.className = 'btn light'; b.textContent = `Show all ${d.clips.length} voice notes`;
+    b.onclick = () => { box.querySelectorAll('.clip').forEach(x => x.style.display = ''); b.remove(); };
+    $('#more').appendChild(b);
+  }
+
+  $('#proof-table').innerHTML = '<tr><th>Miner</th><th>Yoruba words right</th><th>Mean score</th><th>Weight</th></tr>' +
+    ms.map(m => `<tr><td>uid ${m.uid}<br><span style="color:var(--muted)">${esc(m.model)}</span></td>
+      <td class="big">${pct(m.yoruba_right)}</td><td>${m.mean_score?.toFixed(3) ?? '—'}</td><td>${pct(m.incentive ?? m.weight)}</td></tr>`).join('');
+  const ds = d.dataset || {};
+  $('#proof-dl').innerHTML = `
+    <dt>Network</dt><dd>${esc(net)}</dd>
+    <dt>Subnet</dt><dd>${esc(run.netuid)}</dd>
+    <dt>Weights commit</dt><dd><code>${esc(run.weights_tx || '—')}</code></dd>
+    <dt>Rounds</dt><dd>${best.rounds}</dd>
+    <dt>Clips</dt><dd>${esc(ds.source || '—')}</dd>
+    <dt>Licence</dt><dd>${esc(ds.licence || '—')}</dd>
+    <dt>Run record</dt><dd><a href="https://github.com/DrApkFile/Ohun/tree/main/runs">runs/ on GitHub</a></dd>`;
+  if (d.ci) {
+    const cm = d.ci.miners;
+    $('#ci').style.display = '';
+    $('#ci').innerHTML = `<h3 style="margin:0 0 6px">Checked again on every push</h3>
+      <p style="margin:0 0 14px;color:var(--ink-2)">CI starts a fresh local Bittensor chain, creates the subnet, runs real models on Yoruba clips from Google FLEURS and lets Yuma Consensus pay the miners.</p>
+      <div class="table"><table><tr><th>Miner</th><th>Yoruba words right</th><th>Share of incentive</th></tr>${cm.map(m =>
+        `<tr><td>${esc(m.model)}</td><td class="big">${pct(m.yoruba_right)}</td><td>${pct(m.incentive ?? m.weight)}</td></tr>`).join('')}</table></div>`;
+  }
+  if (ds.source) $('#credit').innerHTML = `Voice clips: <a href="https://huggingface.co/datasets/${esc(ds.source)}">${esc(ds.source)}</a>, ${esc(ds.licence)}`;
+}).catch(() => { $('#clips').innerHTML = '<p class="lede">The run data could not be loaded.</p>'; });
+</script>
+</body>
+</html>

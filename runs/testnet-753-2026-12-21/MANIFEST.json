@@ -1,0 +1,22 @@
+{
+ "network": "Bittensor testnet (test.finney.opentensor.ai)",
+ "netuid": 753,
+ "git_commit_before_run": "1f1b60ec0d4ee38724a56bc9db1d36104bfd5d07",
+ "clips": "SilencioNetwork/yoruba-speech-transcribed rev ddf2b95e10e8dbcec6c545d0b2a3472e30ecd7e7, CC-BY-NC-4.0, cut to 89 clips of 25 s or less; 10 drawn with seed 20261221",
+ "models": {
+  "uid 1": "faster-whisper base (stock)",
+  "uid 2": "oluwagbotty/whisper-small-yoruba"
+ },
+ "extrinsics": {
+  "register subnet": "8708590-0006",
+  "serve axon uid 1": "8708700-0006",
+  "serve axon uid 2": "8708704-0006",
+  "set weights (commit)": "8708730-0006"
+ },
+ "files_sha256": {
+  "testnet_run.json": "b54f9267e80416e6804f61e94de49b59707c915304fde6fdd339ffb2c6f6da49",
+  "testnet_run.rounds.jsonl": "87f3db798f40848e5ec0ac6a7ed1b4cf1f780bf3ece5f72ab6cbc882c89e2c8d",
+  "testnet_scores.json": "cd449b1e87b2bfa21ba636ab06845098a23a12ee71e5c4778522d4d12501adb3",
+  "testnet_setup.json": "c9ebcedc0cea62eb50b4457c1e0e2141f7fcf6dceb305f2e50499e1d577cd0ad"
+ }
+}

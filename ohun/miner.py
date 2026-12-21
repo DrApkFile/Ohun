@@ -128,7 +128,10 @@ def main() -> None:  # pragma: no cover - needs a chain and a model
     def refresh() -> None:
         mg = chain.subnets.metagraph(args.netuid, commitments=False)
         cache.clear()
+        # Validator-permit holders, plus the subnet owner's hotkey: on a new
+        # subnet the owner validates before the first epoch hands out permits.
         cache.update({n.hotkey: bt.CRYPTO_SR25519 for n in mg.neurons if n.validator_permit})
+        cache[mg.owner_hotkey] = bt.CRYPTO_SR25519
 
     refresh()
     app = build_app(me, load_transcriber(args.model), lambda: cache)

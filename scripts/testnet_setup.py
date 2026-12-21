@@ -41,8 +41,12 @@ async def run(args) -> int:
         out.write_text(json.dumps(log, indent=1, default=str))
         print(("OK   " if ok else "FAIL ") + step, detail)
 
-    owner = bt.Wallet(args.owner)
-    miners = [bt.Wallet(m) for m in args.miner]
+    def wallet(spec: str) -> bt.Wallet:
+        cold, _, hot = spec.partition("/")
+        return bt.Wallet(cold, hot or "default", path=args.wallet_path) if args.wallet_path else bt.Wallet(spec)
+
+    owner = wallet(args.owner)
+    miners = [wallet(m) for m in args.miner]
     async with bt.Subtensor(args.network) as chain:
         cost = await chain.read("subnet_registration_cost")
         bal = await chain.balances.get(owner.coldkeypub.ss58_address)
@@ -118,4 +122,5 @@ if __name__ == "__main__":
     ap.add_argument("--start-retries", type=int, default=60)
     ap.add_argument("--retry-pause", type=float, default=12.0)
     ap.add_argument("--yes", action="store_true", help="skip the cost confirmation prompt")
+    ap.add_argument("--wallet-path", help="wallet directory (default: ~/.bittensor/wallets)")
     raise SystemExit(asyncio.run(run(ap.parse_args())))

@@ -12,7 +12,7 @@ Demo video: — (coming)
 
 Open the judge page: — (link after testnet launch). Press play on a voice note. On the left, a stock speech model; on the right, the best miner on the subnet, live on Bittensor testnet. Every Yoruba word is marked green when it was written correctly, tone marks included, and red when it wasn't. No wallet, no account.
 
-Testnet NetUID: —
+Testnet NetUID: **753** (Bittensor testnet, registered Dec 21 2026).
 
 ## The problem
 
@@ -46,6 +46,17 @@ Latest run ([CI run 50672653575](https://github.com/DrApkFile/ohun-subnet/action
 | uid 2 | community Yoruba fine-tune of Whisper small | 52% | 60% | 0.523 | 97% |
 
 The stock model got almost no Yoruba word right across the eight clips; the chain sent 97% of the miner incentive to the model that hears Yoruba. That is the subnet doing its job. The same run also stops a miner mid-run (it scores zero while down and answers again after restarting) and restarts the validator from its saved scores. The judge page, data and evidence files for each run are published to the [`site` branch](https://github.com/DrApkFile/ohun-subnet/tree/site), with a manifest holding the git commit, the dataset revision and the SHA-256 of every file.
+
+### On Bittensor testnet
+
+Subnet 753 runs on the public Bittensor testnet. On Dec 21 2026 the owner's validator sent ten real voice notes of people mixing Yoruba and English ([SilencioNetwork's human-checked set](https://huggingface.co/datasets/SilencioNetwork/yoruba-speech-transcribed), CC BY-NC 4.0, used here for evaluation only) to two miners serving on chain, then committed weights with commit-reveal:
+
+| Miner | Model | Yoruba words right | Mean score | Weight committed |
+|---|---|---|---|---|
+| uid 1 | stock Whisper base | 1% | 0.010 | 2% |
+| uid 2 | community Yoruba fine-tune of Whisper small | 36% | 0.339 | 98% |
+
+On real mixed speech the gap is the one the research describes: the stock model drops nearly every Yoruba word. The run record, with every transcript, score and chain transaction (weights commit `8708730-0006`), is in [`runs/testnet-753-2026-12-21`](runs/testnet-753-2026-12-21), with a manifest of file hashes. Re-run it with `python scripts/testnet_round.py --netuid 753 --wallet-path <wallets>`.
 
 Run it yourself:
 
@@ -86,8 +97,9 @@ s.wer           # plain WER looks much better than that
 
 - Public test sets can be memorised. Perturbation stops lookup by audio fingerprint, not a model trained on the test audio; the fix is fresh, evaluation-only clip sets.
 - The English-Yoruba word tagger uses Yoruba spelling (sub-dots, tone marks) and a short list of common bare words; datasets with word-level language tags should pass them in.
-- The open FLEURS clips used in CI are Yoruba read speech, not code-switched English-Yoruba. Code-switched evaluation needs a gated set whose licence is non-commercial; whether a reward-paying subnet counts as commercial use is unresolved.
-- Local runs register by proof of work, so they don't show registration collateral being locked; the collateral setting itself is applied on chain.
+- The open FLEURS clips used in CI are Yoruba read speech. The testnet run uses real code-switched speech, but that set is non-commercial; a reward-paying subnet should score on a commercially licensed set such as YECS.
+- Miners register by proof of work, locally and on testnet, so no registration collateral is locked yet. On testnet, paid registration with collateral on was refused as too much price slippage while the new subnet's pool was tiny; it should work once the pool grows.
+- In the testnet run, both miners and the validator ran on one machine, so the miners' published addresses are only reachable there. Outside miners need a public address.
 - Post-quantum hotkeys can't call miners yet in this build.
 
 ## Licence

@@ -1,0 +1,74 @@
+[
+ {
+  "time": 1797847298.6974416,
+  "step": "owner balance and subnet cost",
+  "ok": true,
+  "detail": {
+   "balance": "\u03c42.000000000",
+   "subnet_cost": "\u03c41.000000000"
+  }
+ },
+ {
+  "time": 1797847336.133679,
+  "step": "register subnet",
+  "ok": true,
+  "detail": {
+   "success": true,
+   "message": "Subnet 753 registered.",
+   "extrinsic_id": "8708590-0006",
+   "error": null
+  }
+ },
+ {
+  "time": 1797847340.2353978,
+  "step": "netuid",
+  "ok": true,
+  "detail": 753
+ },
+ {
+  "time": 1797847371.686622,
+  "step": "start call",
+  "ok": true,
+  "detail": {
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "8708593-0007",
+   "error": null
+  }
+ },
+ {
+  "time": 1797847409.1499774,
+  "step": "set commit_reveal_weights_enabled=True",
+  "ok": true,
+  "detail": {
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "8708596-0006",
+   "error": null
+  }
+ },
+ {
+  "time": 1797847443.1419075,
+  "step": "set collateral_lock_share=0.5",
+  "ok": true,
+  "detail": {
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "8708599-0007",
+   "error": null
+  }
+ },
+ {
+  "time": 1797847444.1029818,
+  "step": "metagraph",
+  "ok": true,
+  "detail": [
+   {
+    "uid": 0,
+    "hotkey": "5HEBvnKEBxk5qSckjFECqWc6moY299hpRxBq6huqTTvrzxWM",
+    "permit": false,
+    "collateral_locked": "0.000000000\u03a4"
+   }
+  ]
+ }
+]

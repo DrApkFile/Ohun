@@ -2,9 +2,9 @@
 
 **You send a voice note in Lagos, half English and half Yoruba, and every big speech AI gets almost every Yoruba word wrong. Ohùn is a Bittensor subnet that pays miners only when they get those words right.**
 
-[![ci](https://github.com/DrApkFile/ohun-subnet/actions/workflows/ci.yml/badge.svg)](https://github.com/DrApkFile/ohun-subnet/actions/workflows/ci.yml)
+[![ci](https://github.com/DrApkFile/Ohun/actions/workflows/ci.yml/badge.svg)](https://github.com/DrApkFile/Ohun/actions/workflows/ci.yml)
 
-![The judge page: stock Whisper misses every Yoruba word, the Yoruba-tuned miner gets most of them, live on a Bittensor chain](https://github.com/DrApkFile/ohun-subnet/blob/site/cover.png?raw=true)
+![The judge page: stock Whisper misses every Yoruba word, the Yoruba-tuned miner gets most of them, live on a Bittensor chain](https://github.com/DrApkFile/Ohun/blob/site/cover.png?raw=true)
 
 Demo video: — (coming)
 
@@ -38,14 +38,14 @@ Language pairs are data, not code: adding Hindi-English means adding a word tagg
 
 Every push to `main` runs the real thing in CI: the official local Bittensor chain image (runtime 600), a new subnet, the owner's validator and two miners serving real speech models over signed HTTP, eight scored rounds on real Yoruba clips from Google FLEURS, weights on chain, and one epoch of Yuma Consensus.
 
-Latest run ([CI run 50672653575](https://github.com/DrApkFile/ohun-subnet/actions/runs/50672653575), commit `b033079`):
+Latest run ([CI run 50672653575](https://github.com/DrApkFile/Ohun/actions/runs/50672653575), commit `b033079`):
 
 | Miner | Model | Yoruba words right | Plain WER | Mean score | Share of miner incentive after the epoch |
 |---|---|---|---|---|---|
 | uid 1 | stock Whisper base | 2% | 98% | 0.018 | 3% |
 | uid 2 | community Yoruba fine-tune of Whisper small | 52% | 60% | 0.523 | 97% |
 
-The stock model got almost no Yoruba word right across the eight clips; the chain sent 97% of the miner incentive to the model that hears Yoruba. That is the subnet doing its job. The same run also stops a miner mid-run (it scores zero while down and answers again after restarting) and restarts the validator from its saved scores. The judge page, data and evidence files for each run are published to the [`site` branch](https://github.com/DrApkFile/ohun-subnet/tree/site), with a manifest holding the git commit, the dataset revision and the SHA-256 of every file.
+The stock model got almost no Yoruba word right across the eight clips; the chain sent 97% of the miner incentive to the model that hears Yoruba. That is the subnet doing its job. The same run also stops a miner mid-run (it scores zero while down and answers again after restarting) and restarts the validator from its saved scores. The judge page, data and evidence files for each run are published to the [`site` branch](https://github.com/DrApkFile/Ohun/tree/site), with a manifest holding the git commit, the dataset revision and the SHA-256 of every file.
 
 ### On Bittensor testnet
 

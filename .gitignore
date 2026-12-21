@@ -8,3 +8,4 @@ spikes/
 CLAUDE.md
 AGENTS.md
 data_demo/
+*.egg-info/

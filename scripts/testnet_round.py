@@ -13,6 +13,7 @@ import asyncio
 import json
 import socket
 import statistics
+import sys
 import threading
 import time
 from pathlib import Path
@@ -22,9 +23,13 @@ import httpx
 import numpy as np
 import uvicorn
 
+from ohun.batches import CHANNEL, commitment_text, item_for, new_batch, verify
 from ohun.incentive import MovingScores
 from ohun.miner import build_app, load_transcriber
 from ohun.validator import Miner, load_manifest, run_round
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import adversaries  # noqa: E402
 
 
 def primary_ip() -> str:
@@ -53,7 +58,11 @@ def rd(r) -> dict:
 async def main(a) -> int:
     ip = primary_ip() if a.ip == "auto" else a.ip
     owner = bt.Wallet(a.owner, "default", path=a.wallet_path)
-    miners_spec = [(a.miner_a, a.model_a, 8091), (a.miner_b, a.model_b, 8092)]
+    miners_spec = []
+    for i, spec in enumerate(a.miner or [f"{a.miner_a}/default={a.model_a}", f"{a.miner_b}/default={a.model_b}"]):
+        who, _, model = spec.partition("=")
+        cold, _, hot = who.partition("/")
+        miners_spec.append((cold, hot or "default", model, 8091 + i))
     ev: dict = {"network": a.network, "netuid": a.netuid, "ip": ip, "started": time.time(), "steps": []}
     out = Path(a.evidence)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -70,11 +79,17 @@ async def main(a) -> int:
         def trusted() -> dict[str, int]:
             return allowed
 
-        servers, models = [], {}
-        for name, model, port in miners_spec:
-            w = bt.Wallet(name, "default", path=a.wallet_path)
+        servers, models, shared = [], {}, {}
+        for cold, hot, model, port in miners_spec:
+            name = f"{cold}/{hot}"
+            w = bt.Wallet(cold, hot, path=a.wallet_path)
             t0 = time.time()
-            servers.append(serve(build_app(w.hotkey.ss58_address, load_transcriber(model), trusted), port))
+            if model.split(":")[0] in ("english", "replay", "clone"):
+                tr = adversaries.load(model, a.manifest, shared)
+            else:
+                tr = load_transcriber(model)
+            shared[name] = tr
+            servers.append(serve(build_app(w.hotkey.ss58_address, tr, trusted), port))
             models[w.hotkey.ss58_address] = model
             step(f"miner {name} up with {model}", True, round(time.time() - t0, 1))
             r = await chain.execute(bt.ServeAxon(netuid=a.netuid, ip=ip, port=port), w)
@@ -93,6 +108,13 @@ async def main(a) -> int:
         clips = load_manifest(a.manifest)
         rng = np.random.default_rng(a.seed)
         order = rng.permutation(len(clips))[: a.rounds]
+        # Commit to this batch on chain before any miner hears a clip.
+        batch = new_batch([item_for(clips[int(i)].clip_id, clips[int(i)].audio_path, clips[int(i)].reference) for i in order])
+        r = await chain.execute(bt.SetChannelCommitment(netuid=a.netuid, channel=CHANNEL, data=commitment_text(batch), max_burn_tao=0), owner)
+        step("commit clip batch on chain", r.success, rd(r))
+        cm = await chain.read("channel_commitment", netuid=a.netuid, channel=CHANNEL, hotkey_ss58=owner.hotkey.ss58_address)
+        ev["batch"] = {**batch, "commit": rd(r), "commit_block": getattr(cm, "block", None), "verified": verify(batch, getattr(cm, "data", None))}
+        step("batch commitment reads back and verifies", ev["batch"]["verified"], getattr(cm, "data", None))
         rounds = []
         async with httpx.AsyncClient() as http:
             for i in order:
@@ -107,6 +129,7 @@ async def main(a) -> int:
         for r in rounds:
             ema.update(r["final"])
         ema.save(out.with_name("testnet_scores.json"), {m.uid: m.hotkey for m in miners})
+        ev["replay_lookups"] = {n: {"lookups": t.lookups, "hits": t.hits} for n, t in shared.items() if isinstance(t, adversaries.Replay)}
         ev["mean_final_reward"] = {m.uid: statistics.fmean(r["final"][m.uid] for r in rounds) for m in miners}
         ev["weights"] = ema.weights()
         if ev["weights"]:
@@ -136,4 +159,5 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=20261221)
     ap.add_argument("--ip", default="auto")
     ap.add_argument("--evidence", default="evidence/testnet_run.json")
+    ap.add_argument("--miner", action="append", help="coldkey/hotkey=model; model may be english, replay or clone:<coldkey/hotkey>")
     raise SystemExit(asyncio.run(main(ap.parse_args())))

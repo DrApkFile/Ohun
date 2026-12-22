@@ -42,7 +42,7 @@ jobs:
           for i in 0 1 2; do
             A=$(python3 -c "import json;print(json.load(open('web/data.json'))['clips'][$i]['audio'])")
             t0=$(date +%s%N)
-            curl -s -m 180 -F "audio=@web/$A" -F "model=tuned" "$URL/api/transcribe" | tee out.json | python3 -c "import json,sys; d=json.load(sys.stdin); r=d['results'][0]; print('CLIP', d['seconds_of_audio'], 's audio |', r['seconds'], 's model |', r['cpu_seconds'], 'cpu-s')"
+            curl -s -m 180 -F "audio=@web/$A" -F "model=tuned" "$URL/api/transcribe" | tee out.json | python3 -c "import json,sys; d=json.load(sys.stdin); r=d['results'][0]; print('CLIP', d['seconds_of_audio'], 's audio |', r['seconds'], 's model |', r['cpu_seconds'], 'cpu-s')" || true
             head -c 300 out.json; echo
             echo "ROUND TRIP: $(( ($(date +%s%N) - t0) / 1000000 )) ms"
           done

@@ -410,7 +410,9 @@ function initTry(d) {
         const msg = e.message === 'offline'
           ? 'This model\'s server runs during judging week, Jan 18 to 23. Tap a sample voice note to see its testnet result.'
           : String(e.message).includes('Failed to fetch') ? 'Its server is starting up. Try again in a few seconds.' : e.message;
-        $('#out-' + id).querySelector('.score').innerHTML = `<small>${esc(msg)}</small>`;
+        const box = $('#out-' + id);
+        box.querySelector('h3 span:last-child').textContent = e.message === 'offline' ? 'off until Jan 18' : 'no answer';
+        box.querySelector('.score').outerHTML = `<p style="font-size:14px;color:var(--muted);margin:10px 0 0">${esc(msg)}</p>`;
         if (e.message !== 'offline') problems.push(msg);
       }
     }));

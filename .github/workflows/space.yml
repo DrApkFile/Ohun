@@ -1,4 +1,4 @@
-name: try-it-server
+name: try-it-server-image
 on:
   workflow_dispatch:
   push:
@@ -25,20 +25,3 @@ jobs:
                -F "reference=$(python3 -c "import json;print(' '.join(json.load(open('web/data.json'))['clips'][0]['tokens']))")" \
                localhost:7860/api/transcribe | python3 -c "import json,sys; d=json.load(sys.stdin); [print(r['label'], r['seconds'], 's', round(1-r['other_error'],2)) for r in d['results']]"
           curl -s localhost:7860/api/metagraph | head -c 300; echo
-      - name: Deploy to Hugging Face
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        if: env.HF_TOKEN != ''
-        run: |
-          pip install -q huggingface_hub
-          python - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-          api = HfApi(token=os.environ["HF_TOKEN"])
-          user = api.whoami()["name"]
-          repo = f"{user}/ohun"
-          api.create_repo(repo, repo_type="space", space_sdk="docker", exist_ok=True, private=False)
-          api.upload_folder(folder_path="stage", repo_id=repo, repo_type="space", commit_message="Deploy from GitHub " + os.environ.get("GITHUB_SHA", "")[:7])
-          host = repo.lower().replace("/", "-").replace("_", "-").replace(".", "-")
-          print(f"SPACE_URL=https://{host}.hf.space")
-          PY

@@ -2,8 +2,10 @@
 
 Three rules, all preregistered:
 
-1. Identical answers share one reward. If k hotkeys return the same normalised
-   transcript for a clip, each gets reward / k. Running ten hotkeys behind one
+1. Identical and near-identical answers share one reward. If k hotkeys return
+   the same normalised transcript for a clip, or ones at least 95% alike
+   character for character (a copy with a word or two changed), each gets its
+   reward / k. Running ten hotkeys behind one
    model earns what one hotkey earns, so cloning buys nothing; with the
    subnet's registration collateral on, each clone also locks stake that only
    comes back through emission.
@@ -17,12 +19,14 @@ from __future__ import annotations
 import json
 import os
 from collections import defaultdict
+from difflib import SequenceMatcher
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .scoring import normalise
 
 EMA_ALPHA = 0.1
+NEAR_COPY = 0.95  # answers this alike count as one answer
 TIMEOUT_SECONDS = 60.0  # PRD v1.1: measured CPU fine-tunes need ~25-30 s per clip
 
 
@@ -35,22 +39,40 @@ class Answer:
 
 def round_rewards(answers: list[Answer], reward_of: dict[int, float]) -> dict[int, float]:
     """Apply rules 1 and 2 to one clip's raw rewards (uid -> reward in [0,1])."""
-    groups: dict[str, list[int]] = defaultdict(list)
     out: dict[int, float] = {}
+    keys: dict[int, str] = {}
     for a in answers:
-        if a.transcript is None or a.seconds > TIMEOUT_SECONDS:
+        key = normalise(a.transcript) if a.transcript is not None else ""
+        if a.transcript is None or a.seconds > TIMEOUT_SECONDS or not key:
             out[a.uid] = 0.0
             continue
-        key = normalise(a.transcript)
-        if not key:
-            out[a.uid] = 0.0
-            continue
-        groups[key].append(a.uid)
-    for uids in groups.values():
-        share = len(uids)
+        keys[a.uid] = key
+    for uids in copy_groups(keys):
         for uid in uids:
-            out[uid] = reward_of.get(uid, 0.0) / share
+            out[uid] = reward_of.get(uid, 0.0) / len(uids)
     return out
+
+
+def copy_groups(keys: dict[int, str], threshold: float = NEAR_COPY) -> list[list[int]]:
+    """Group uids whose normalised answers are identical or near-identical."""
+    parent = {u: u for u in keys}
+
+    def root(u: int) -> int:
+        while parent[u] != u:
+            parent[u] = parent[parent[u]]
+            u = parent[u]
+        return u
+
+    uids = sorted(keys)
+    for i, a in enumerate(uids):
+        for b in uids[i + 1:]:
+            ka, kb = keys[a], keys[b]
+            if ka == kb or SequenceMatcher(None, ka, kb, autojunk=False).ratio() >= threshold:
+                parent[root(b)] = root(a)
+    groups: dict[int, list[int]] = defaultdict(list)
+    for u in uids:
+        groups[root(u)].append(u)
+    return list(groups.values())
 
 
 @dataclass

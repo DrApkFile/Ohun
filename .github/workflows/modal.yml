@@ -1,0 +1,36 @@
+name: try-it-server-modal
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["space/**", "ohun/**", ".github/workflows/modal.yml"]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: env.MODAL_TOKEN_ID == ''
+        run: echo "No Modal secrets yet; nothing to deploy."
+      - uses: actions/setup-python@v5
+        if: env.MODAL_TOKEN_ID != ''
+        with: { python-version: "3.12" }
+      - name: Deploy to Modal
+        if: env.MODAL_TOKEN_ID != ''
+        run: |
+          pip install -q modal
+          modal deploy space/modal_app.py 2>&1 | tee deploy.log
+          grep -o 'https://[a-z0-9-]*\.modal\.run' deploy.log | head -1
+      - name: Time a real voice note on the deployed server
+        if: env.MODAL_TOKEN_ID != ''
+        run: |
+          URL=$(grep -o 'https://[a-z0-9-]*\.modal\.run' deploy.log | head -1)
+          t0=$(date +%s); curl -s -m 600 "$URL/api/health"; echo; echo "cold start: $(( $(date +%s) - t0 )) s"
+          A=$(python3 -c "import json;print(json.load(open('web/data.json'))['clips'][0]['audio'])")
+          R=$(python3 -c "import json;print(' '.join(json.load(open('web/data.json'))['clips'][0]['tokens']))")
+          for m in stock tuned; do
+            t0=$(date +%s%N); curl -s -m 120 -F "audio=@web/$A" -F "reference=$R" -F "model=$m" "$URL/api/transcribe" | python3 -c "import json,sys; d=json.load(sys.stdin); [print(r['label'], r['seconds'], 's model time', round(1-r['other_error'],2)) for r in d['results']]"
+            echo "$m round trip: $(( ($(date +%s%N) - t0) / 1000000 )) ms"
+          done

@@ -331,7 +331,11 @@ function initTry(d) {
 
   (d.clips || []).slice(0, 3).forEach((c, i) => {
     const b = document.createElement('button'); b.className = 'chip-btn'; b.textContent = `Sample voice note ${i + 1}`;
-    b.onclick = async () => { status('Loading sample…'); const r = await fetch(c.audio); ready(await r.blob(), `Sample ${i + 1} ready. Its human transcript is filled in.`, c.tokens.join(' ')); };
+    b.onclick = async () => {
+      showStored(c);
+      status('These are the scores from the testnet run. Press Transcribe to run it live.');
+      const r = await fetch(c.audio); blob = await r.blob(); refText = c.tokens.join(' '); $('#said').value = refText; $('#go').disabled = false;
+    };
     $('#samples').appendChild(b);
   });
   $('#file').onchange = (e) => { const f = e.target.files[0]; if (f) ready(f, `${f.name} ready.`); };
@@ -354,39 +358,51 @@ function initTry(d) {
     if (!blob) return;
     $('#go').disabled = true;
     const said = $('#said').value.trim();
-    const fd = new FormData(); fd.append('audio', blob, 'voice'); fd.append('reference', said);
-    status('Transcribing with both models. This takes about 15 to 40 seconds.');
     const t = Date.now();
-    try {
-      const r = await fetch(API + '/api/transcribe', { method: 'POST', body: fd });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.detail || `The server answered ${r.status}.`);
-      status(`Done in ${((Date.now() - t) / 1000).toFixed(0)} s.`);
-      showTry(j);
-    } catch (e) {
-      status(e.message.includes('Failed to fetch') ? 'The server is waking up. Try again in a minute.' : e.message, true);
-    } finally { $('#go').disabled = false; }
+    const ids = ['stock', 'tuned'];
+    $('#try-out').innerHTML = ids.map(id => `<div class="ans ${id === 'tuned' ? 'win' : ''}" id="out-${id}"><h3><span>${id === 'tuned' ? 'Yoruba-tuned Whisper small' : 'Stock Whisper base'}</span><span>working…</span></h3><div class="score"><small>Listening…</small></div></div>`).join('');
+    status('Transcribing with both models.');
+    let done = 0, failed = null;
+    await Promise.all(ids.map(async id => {
+      const fd = new FormData(); fd.append('audio', blob, 'voice'); fd.append('reference', said); fd.append('model', id);
+      try {
+        const r = await fetch(API + '/api/transcribe', { method: 'POST', body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.detail || `The server answered ${r.status}.`);
+        $('#out-' + id).outerHTML = card(j.results[0], j.scored, ((Date.now() - t) / 1000).toFixed(1));
+        done++;
+      } catch (e) { failed = e; $('#out-' + id).querySelector('.score').innerHTML = '<small>No answer</small>'; }
+    }));
+    if (failed) status(String(failed.message).includes('Failed to fetch') ? 'The server is starting up. Try again in a few seconds.' : failed.message, true);
+    else status(`Both answers in ${((Date.now() - t) / 1000).toFixed(1)} s.`);
+    if (!said && done) $('#try-out').insertAdjacentHTML('beforeend', '<p style="font-size:13px;color:var(--muted);margin:0">Type what you said to see each model scored on the Yoruba words.</p>');
+    $('#go').disabled = false;
   };
   fetch(API + '/api/health').catch(() => {});  // wake a sleeping server early
   readLive(API); setInterval(() => readLive(API), 30000);
 }
 
-function showTry(j) {
-  const rows = j.results.map(m => {
-    let body, head;
-    if (j.scored) {
-      head = `${pct(1 - m.other_error)} <small>of Yoruba words right</small>`;
-      body = words(m.tokens, m.langs, m.hits);
-    } else {
-      const yo = m.words.filter(w => w.lang !== 'en').length;
-      head = `${yo} <small>Yoruba words heard</small>`;
-      body = m.words.map(w => w.lang === 'en' ? `<span class="tok en">${esc(w.w)}</span>` : `<span class="tok yo heard">${esc(w.w)}</span>`).join(' ') || '<span class="en">(nothing heard)</span>';
-    }
-    return `<div class="ans ${m.id === 'tuned' ? 'win' : ''}"><h3><span>${esc(m.label)}</span><span>${m.seconds} s</span></h3>
-      <div class="score">${head}</div><div class="words">${body}</div>
-      <details><summary>What it wrote</summary><p>“${esc(m.transcript)}”</p></details></div>`;
-  }).join('');
-  $('#try-out').innerHTML = rows + (j.scored ? '' : '<p style="font-size:13px;color:var(--muted);margin:0">Type what you said to see each model scored on the Yoruba words.</p>');
+function card(m, scored, secs) {
+  let body, head;
+  if (scored) {
+    head = `${pct(1 - m.other_error)} <small>of Yoruba words right</small>`;
+    body = words(m.tokens, m.langs, m.hits);
+  } else {
+    const yo = m.words.filter(w => w.lang !== 'en').length;
+    head = `${yo} <small>Yoruba words heard</small>`;
+    body = m.words.map(w => w.lang === 'en' ? `<span class="tok en">${esc(w.w)}</span>` : `<span class="tok yo heard">${esc(w.w)}</span>`).join(' ') || '<span class="en">(nothing heard)</span>';
+  }
+  return `<div class="ans ${m.id === 'tuned' ? 'win' : ''}"><h3><span>${esc(m.label)}</span><span>${secs === 'testnet' ? 'scored on testnet' : secs + ' s'}</span></h3>
+    <div class="score">${head}</div><div class="words">${body}</div>
+    <details><summary>What it wrote</summary><p>“${esc(m.transcript)}”</p></details></div>`;
+}
+
+function showStored(c) {
+  // Results the validator recorded for this clip on testnet: shown at once, no server needed.
+  $('#try-out').innerHTML = [...c.miners].sort((x, y) => x.uid - y.uid).map(m => card({
+    id: m.model.startsWith('Yoruba') ? 'tuned' : 'stock', label: m.model, transcript: m.transcript,
+    other_error: m.other_error, hits: m.hits, tokens: c.tokens, langs: c.langs,
+  }, true, 'testnet')).join('');
 }
 
 async function readLive(API) {

@@ -17,7 +17,7 @@ import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from ohun.miner import load_transcriber
+from ohun.miner import WhisperTranscriber, load_transcriber
 from ohun.scoring import normalise, score, tag_token
 
 NETUID = int(os.environ.get("OHUN_NETUID", "753"))
@@ -43,10 +43,16 @@ _hits: dict[str, deque] = defaultdict(deque)
 _mg_cache: dict = {"at": 0.0, "data": None}
 
 
+DEVICE = os.environ.get("OHUN_DEVICE", "cpu")
+
+
 @app.on_event("startup")
 def _load() -> None:
     for m in MODELS:
-        _models[m["id"]] = load_transcriber(m["model"])
+        if DEVICE == "cuda" and not m["model"].startswith("hf:"):
+            _models[m["id"]] = WhisperTranscriber(m["model"], device="cuda", compute_type="int8_float16")
+        else:
+            _models[m["id"]] = load_transcriber(m["model"])
 
 
 def _decode(raw: bytes) -> np.ndarray:
@@ -74,11 +80,11 @@ def _limit(ip: str) -> None:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ready": len(_models) == len(MODELS), "models": [m["label"] for m in MODELS]}
+    return {"ready": len(_models) == len(MODELS), "device": DEVICE, "models": [m["label"] for m in MODELS]}
 
 
 @app.post("/api/transcribe")
-async def transcribe(request: Request, audio: UploadFile = File(...), reference: str = Form(""), pair: str = Form("en-yo")) -> dict:
+async def transcribe(request: Request, audio: UploadFile = File(...), reference: str = Form(""), pair: str = Form("en-yo"), model: str = Form("all")) -> dict:
     _limit(request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip())
     raw = await audio.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
@@ -86,8 +92,11 @@ async def transcribe(request: Request, audio: UploadFile = File(...), reference:
     wave = await asyncio.to_thread(_decode, raw)
     reference = reference.strip()[:2000]
     out = []
-    async with _lock:  # one clip at a time on a small CPU
-        for m in MODELS:
+    chosen = [m for m in MODELS if model in ("all", m["id"])]
+    if not chosen:
+        raise HTTPException(422, "Unknown model.")
+    async with _lock:  # one clip at a time on a small machine
+        for m in chosen:
             t0 = time.monotonic()
             text = await asyncio.to_thread(_models[m["id"]].transcribe, wave, pair)
             row = {"id": m["id"], "label": m["label"], "transcript": text, "seconds": round(time.monotonic() - t0, 1)}

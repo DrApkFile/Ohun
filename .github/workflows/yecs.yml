@@ -1,0 +1,28 @@
+name: yecs-data
+# Reads the YECS corpus straight from Mozilla Data Collective. The archive is
+# streamed, never stored whole, and no audio or transcript text is printed:
+# this repo's logs are public and YECS may not be republished here.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "probe (list what's inside) or extract"
+        required: true
+        default: probe
+        type: choice
+        options: [probe, extract]
+jobs:
+  yecs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      MDC_API_KEY: ${{ secrets.MDC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Check the key is there
+        run: test -n "$MDC_API_KEY" || { echo "MDC_API_KEY secret is missing"; exit 1; }
+      - name: Probe
+        if: inputs.action == 'probe'
+        run: python train/yecs_stream.py probe

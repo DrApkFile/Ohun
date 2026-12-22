@@ -1,0 +1,11 @@
+bittensor>=11.3,<12
+fastapi
+uvicorn
+python-multipart
+httpx
+numpy
+soundfile
+jiwer>=4
+pydantic>=2
+faster-whisper
+transformers

@@ -187,7 +187,7 @@
 <section id="try" style="display:none"><div class="wrap">
   <p class="eyebrow">Try it yourself</p>
   <h2>Say something in Yoruba and English.</h2>
-  <p class="lede">Record up to 20 seconds or upload a voice note. The two models the miners on the subnet run will both transcribe it. Type what you said, and the page scores them the way the validator does.</p>
+  <p class="lede">Record up to 20 seconds or upload a voice note. The biggest stock Whisper and the Yoruba-tuned miner both transcribe it. Type what you said, and the page scores them the way the validator does.</p>
   <div class="try">
     <div class="card">
       <div class="rec">
@@ -198,7 +198,7 @@
       <div class="samples" id="samples"></div>
       <textarea id="said" placeholder="What you said (optional). Type it to score both models."></textarea>
       <div class="row-btns"><button class="btn dark" id="go" disabled>Transcribe</button><span class="status" id="try-status"></span></div>
-      <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0">Runs on a small free server, one clip at a time. Recordings are not stored.</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0">Stock Whisper large-v3 runs on Groq. The tuned model runs on a small server during judging week. Recordings are not stored.</p>
     </div>
     <div id="try-out" class="answers" style="grid-template-columns:1fr;margin-top:0"></div>
   </div>
@@ -257,6 +257,7 @@
   <span id="credit"></span>
 </div></footer>
 
+<script src="scoring.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
@@ -321,20 +322,36 @@ function clipCard(c, best) {
 
 
 /* ---------- try it yourself + live subnet ---------- */
+// Stock Whisper large-v3 answers through /api/stock (a Vercel function that
+// calls Groq). The Yoruba-tuned model answers from d.api, a server that only
+// runs during judging week. Both transcripts are scored here in the browser
+// with scoring.js, the same rule the validators use.
+const MODELS = {
+  stock: 'Stock Whisper large-v3',
+  tuned: 'Yoruba-tuned Whisper small',
+};
+function liveCard(id, text, said, secs) {
+  const m = { id, label: MODELS[id], transcript: text };
+  if (said) { Object.assign(m, OhunScore.score(said, text)); return card(m, true, secs); }
+  m.words = OhunScore.normalise(text).split(' ').filter(Boolean).map(w => ({ w, lang: OhunScore.tagToken(w) }));
+  return card(m, false, secs);
+}
 function initTry(d) {
   const API = d.api;
-  if (!API) return;
-  $('#try').style.display = ''; $('#nav-try').style.display = ''; $('#live-card').style.display = '';
-  let blob = null, refText = '', rec = null, chunks = [], timer = null, t0 = 0;
+  if (!d.try) return;
+  $('#try').style.display = ''; $('#nav-try').style.display = '';
+  if (API) $('#live-card').style.display = '';
+  let blob = null, rec = null, chunks = [], timer = null, t0 = 0;
   const status = (m, err) => { const s = $('#try-status'); s.textContent = m || ''; s.classList.toggle('err', !!err); };
-  const ready = (b, label, ref) => { blob = b; refText = ref || ''; $('#said').value = refText; $('#go').disabled = !b; status(label); };
+  const ready = (b, label, ref) => { blob = b; $('#said').value = ref || ''; $('#go').disabled = !b; status(label); };
 
   (d.clips || []).slice(0, 3).forEach((c, i) => {
     const b = document.createElement('button'); b.className = 'chip-btn'; b.textContent = `Sample voice note ${i + 1}`;
     b.onclick = async () => {
       showStored(c);
       status('These are the scores from the testnet run. Press Transcribe to run it live.');
-      const r = await fetch(c.audio); blob = await r.blob(); refText = c.tokens.join(' '); $('#said').value = refText; $('#go').disabled = false;
+      const r = await fetch(c.audio); ready(await r.blob(), 'These are the scores from the testnet run. Press Transcribe to run it live.', c.tokens.join(' '));
+      showStored(c);
     };
     $('#samples').appendChild(b);
   });
@@ -354,32 +371,52 @@ function initTry(d) {
       timer = setInterval(() => { const s = (Date.now() - t0) / 1000; $('#clock').textContent = s.toFixed(0) + ' s of 20'; if (s >= 20) rec.stop(); }, 250);
     } catch (e) { status('The browser did not allow the microphone. You can upload a file instead.', true); }
   };
+  const ask = {
+    stock: async () => {
+      const r = await fetch('/api/stock', { method: 'POST', body: blob, headers: { 'content-type': blob.type || 'audio/wav' } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `The stock model answered ${r.status}.`);
+      return j.text;
+    },
+    tuned: async () => {
+      if (!API) throw new Error('offline');
+      const fd = new FormData(); fd.append('audio', blob, 'voice'); fd.append('model', 'tuned');
+      const r = await fetch(API + '/api/transcribe', { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || `The tuned model answered ${r.status}.`);
+      return j.results[0].transcript;
+    },
+  };
   $('#go').onclick = async () => {
     if (!blob) return;
     $('#go').disabled = true;
     const said = $('#said').value.trim();
     const t = Date.now();
     const ids = ['stock', 'tuned'];
-    $('#try-out').innerHTML = ids.map(id => `<div class="ans ${id === 'tuned' ? 'win' : ''}" id="out-${id}"><h3><span>${id === 'tuned' ? 'Yoruba-tuned Whisper small' : 'Stock Whisper base'}</span><span>working…</span></h3><div class="score"><small>Listening…</small></div></div>`).join('');
+    $('#try-out').innerHTML = ids.map(id => `<div class="ans ${id === 'tuned' ? 'win' : ''}" id="out-${id}"><h3><span>${MODELS[id]}</span><span>working…</span></h3><div class="score"><small>Listening…</small></div></div>`).join('');
     status('Transcribing with both models.');
-    let done = 0, failed = null;
+    const problems = [];
     await Promise.all(ids.map(async id => {
-      const fd = new FormData(); fd.append('audio', blob, 'voice'); fd.append('reference', said); fd.append('model', id);
       try {
-        const r = await fetch(API + '/api/transcribe', { method: 'POST', body: fd });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.detail || `The server answered ${r.status}.`);
-        $('#out-' + id).outerHTML = card(j.results[0], j.scored, ((Date.now() - t) / 1000).toFixed(1));
-        done++;
-      } catch (e) { failed = e; $('#out-' + id).querySelector('.score').innerHTML = '<small>No answer</small>'; }
+        const text = await ask[id]();
+        $('#out-' + id).outerHTML = liveCard(id, text, said, ((Date.now() - t) / 1000).toFixed(1));
+      } catch (e) {
+        const msg = e.message === 'offline'
+          ? 'This model\'s server runs during judging week, Jan 18 to 23. Tap a sample voice note to see its testnet result.'
+          : String(e.message).includes('Failed to fetch') ? 'Its server is starting up. Try again in a few seconds.' : e.message;
+        $('#out-' + id).querySelector('.score').innerHTML = `<small>${esc(msg)}</small>`;
+        if (e.message !== 'offline') problems.push(msg);
+      }
     }));
-    if (failed) status(String(failed.message).includes('Failed to fetch') ? 'The server is starting up. Try again in a few seconds.' : failed.message, true);
-    else status(`Both answers in ${((Date.now() - t) / 1000).toFixed(1)} s.`);
-    if (!said && done) $('#try-out').insertAdjacentHTML('beforeend', '<p style="font-size:13px;color:var(--muted);margin:0">Type what you said to see each model scored on the Yoruba words.</p>');
+    status(problems.length ? problems[0] : `Done in ${((Date.now() - t) / 1000).toFixed(1)} s.`, !!problems.length);
+    if (!said) $('#try-out').insertAdjacentHTML('beforeend', '<p style="font-size:13px;color:var(--muted);margin:0">Type what you said to see each model scored on the Yoruba words.</p>');
     $('#go').disabled = false;
   };
-  fetch(API + '/api/health').catch(() => {});  // wake a sleeping server early
-  readLive(API); setInterval(() => readLive(API), 30000);
+  if (API) {
+    fetch(API + '/api/health').catch(() => {});  // start the tuned model's server while the judge reads
+    readLive(API);
+    setInterval(() => { if (!document.hidden) readLive(API); }, 60000);
+  }
 }
 
 function card(m, scored, secs) {
@@ -414,7 +451,7 @@ async function readLive(API) {
       `<tr><td>${n.uid}<br><span style="color:var(--muted);font-size:12px">${esc(n.hotkey.slice(0, 8))}…</span></td>
        <td>${n.hotkey === g.owner_hotkey ? '<span class="tag v">owner · validator</span>' : n.validator ? '<span class="tag v">validator</span>' : '<span class="tag">miner</span>'}</td>
        <td>${n.serving ? 'yes' : 'no'}</td><td>${(n.incentive * 100).toFixed(1)}%</td></tr>`).join('');
-  } catch (e) { $('#live-meta').textContent = 'Could not read the chain just now. It retries every 30 seconds.'; }
+  } catch (e) { $('#live-meta').textContent = 'Could not read the chain just now. It retries every minute.'; }
 }
 
 fetch('data.json').then(r => r.json()).then(d => {

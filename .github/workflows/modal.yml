@@ -1,36 +1,44 @@
 name: try-it-server-modal
+# Switched on and off by hand only, so the free credit is spent in judging week.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["space/**", "ohun/**", ".github/workflows/modal.yml"]
+    inputs:
+      action:
+        description: "deploy (switch on and time it) or stop (switch off)"
+        required: true
+        default: deploy
+        type: choice
+        options: [deploy, stop]
 jobs:
-  deploy:
+  modal:
     runs-on: ubuntu-latest
     env:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
     steps:
       - uses: actions/checkout@v4
-      - if: env.MODAL_TOKEN_ID == ''
-        run: echo "No Modal secrets yet; nothing to deploy."
       - uses: actions/setup-python@v5
-        if: env.MODAL_TOKEN_ID != ''
         with: { python-version: "3.12" }
-      - name: Deploy to Modal
-        if: env.MODAL_TOKEN_ID != ''
+      - run: pip install -q modal
+      - name: Switch off
+        if: inputs.action == 'stop'
+        run: modal app stop ohun-try --env main || modal app stop ohun-try; modal app list
+      - name: Switch on
+        if: inputs.action == 'deploy'
         run: |
-          pip install -q modal
           modal deploy space/modal_app.py 2>&1 | tee deploy.log
-          grep -o 'https://[a-z0-9-]*\.modal\.run' deploy.log | head -1
-      - name: Time a real voice note on the deployed server
-        if: env.MODAL_TOKEN_ID != ''
+          grep -o 'https://[a-z0-9-]*\.modal\.run' deploy.log | head -1 > url.txt
+          echo "URL: $(cat url.txt)"
+      - name: Time a cold start and real voice notes
+        if: inputs.action == 'deploy'
         run: |
-          URL=$(grep -o 'https://[a-z0-9-]*\.modal\.run' deploy.log | head -1)
-          t0=$(date +%s); curl -s -m 600 "$URL/api/health"; echo; echo "cold start: $(( $(date +%s) - t0 )) s"
-          A=$(python3 -c "import json;print(json.load(open('web/data.json'))['clips'][0]['audio'])")
-          R=$(python3 -c "import json;print(' '.join(json.load(open('web/data.json'))['clips'][0]['tokens']))")
-          for m in stock tuned; do
-            t0=$(date +%s%N); curl -s -m 120 -F "audio=@web/$A" -F "reference=$R" -F "model=$m" "$URL/api/transcribe" | python3 -c "import json,sys; d=json.load(sys.stdin); [print(r['label'], r['seconds'], 's model time', round(1-r['other_error'],2)) for r in d['results']]"
-            echo "$m round trip: $(( ($(date +%s%N) - t0) / 1000000 )) ms"
+          URL=$(cat url.txt)
+          sleep 5
+          t0=$(date +%s%N); curl -s -m 600 "$URL/api/health"; echo
+          echo "COLD START: $(( ($(date +%s%N) - t0) / 1000000 )) ms"
+          for i in 0 1 2; do
+            A=$(python3 -c "import json;print(json.load(open('web/data.json'))['clips'][$i]['audio'])")
+            t0=$(date +%s%N)
+            curl -s -m 180 -F "audio=@web/$A" -F "model=tuned" "$URL/api/transcribe" | python3 -c "import json,sys; d=json.load(sys.stdin); r=d['results'][0]; print('CLIP', d['seconds_of_audio'], 's audio |', r['seconds'], 's model |', r['cpu_seconds'], 'cpu-s')"
+            echo "ROUND TRIP: $(( ($(date +%s%N) - t0) / 1000000 )) ms"
           done

@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo no install needed",
-  "buildCommand": "rm -rf public && mkdir public && if [ -d web ]; then cp -r web/. public/; else cp -r index.html data.json ohun-mark.svg clips public/; fi",
+  "buildCommand": "rm -rf public && mkdir public && if [ -d web ]; then cp -r web/. public/; else cp -r index.html data.json ohun-mark.svg scoring.js clips public/; fi && rm -rf public/api public/vercel.json",
   "outputDirectory": "public",
   "cleanUrls": true,
   "headers": [

@@ -1,6 +1,12 @@
-"""Deploy the try-it server on Modal with a T4 GPU, scaled to zero when idle.
+"""Deploy the tuned model's try-it server on Modal, on plain processors.
 
-  modal deploy space/modal_app.py
+The page gets the stock model from Groq, so this server loads only the
+Yoruba-tuned miner. It asks for a quarter of a core while idle and may use up
+to four while transcribing, scales to zero after five quiet minutes, runs at
+most one container, and stops answering after OHUN_DAILY_CAP clips a day.
+
+  modal deploy space/modal_app.py      # switch on
+  modal app stop ohun-try              # switch off
 """
 
 import modal
@@ -8,31 +14,29 @@ import modal
 TUNED_REPO = "oluwagbotty/whisper-small-yoruba"
 
 
-def _fetch_models() -> None:
+def _fetch_model() -> None:
     import subprocess
 
     subprocess.run(["ct2-transformers-converter", "--model", TUNED_REPO, "--output_dir", "/models/tuned-ct2",
-                    "--quantization", "int8_float16"], check=True)
-    from faster_whisper import WhisperModel
-
-    WhisperModel("base", device="cpu", compute_type="int8")  # cache the stock model
+                    "--quantization", "int8"], check=True)
 
 
 image = (
-    modal.Image.from_registry("nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04", add_python="3.12")
+    modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg")
     .pip_install("torch", index_url="https://download.pytorch.org/whl/cpu")
     .pip_install("bittensor>=11.3,<12", "fastapi", "uvicorn", "python-multipart", "httpx", "numpy", "soundfile",
                  "jiwer>=4", "pydantic>=2", "faster-whisper", "transformers")
-    .env({"HF_HOME": "/models/hf", "OHUN_TUNED": "/models/tuned-ct2", "OHUN_DEVICE": "cuda"})
-    .run_function(_fetch_models)
+    .env({"HF_HOME": "/models/hf", "OHUN_TUNED": "/models/tuned-ct2", "OHUN_MODELS": "tuned",
+          "OHUN_DAILY_CAP": "150", "OHUN_CAP_DICT": "ohun-try-daily"})
+    .run_function(_fetch_model)
     .add_local_python_source("ohun", "space")
 )
 
 app = modal.App("ohun-try", image=image)
 
 
-@app.function(gpu="T4", scaledown_window=240, timeout=600, max_containers=2)
+@app.function(cpu=(0.25, 4.0), memory=(1536, 3072), scaledown_window=300, timeout=600, max_containers=1)
 @modal.concurrent(max_inputs=8)
 @modal.asgi_app()
 def web():

@@ -37,6 +37,30 @@ app.add_middleware(
     allow_methods=["GET", "POST"], allow_headers=["*"],
 )
 
+# OHUN_MODELS picks which models this server loads (the page gets stock from Groq).
+_wanted = {x.strip() for x in os.environ.get("OHUN_MODELS", "stock,tuned").split(",") if x.strip()}
+MODELS = [m for m in MODELS if m["id"] in _wanted]
+# A hard daily cap so bots can't spend the hosting credit. On Modal the count
+# lives in a modal.Dict so every container shares it; elsewhere it is in memory.
+DAILY_CAP = int(os.environ.get("OHUN_DAILY_CAP", "0"))  # 0 = no cap
+_day_count: dict[str, int] = {}
+
+
+def _count_today() -> None:
+    if not DAILY_CAP:
+        return
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    store = _day_count
+    if os.environ.get("OHUN_CAP_DICT"):
+        import modal
+
+        store = modal.Dict.from_name(os.environ["OHUN_CAP_DICT"], create_if_missing=True)
+    n = int(store.get(day, 0))
+    if n >= DAILY_CAP:
+        raise HTTPException(429, "Today's free transcriptions are used up. Tap a sample voice note to see the testnet results.")
+    store[day] = n + 1
+
+
 _models: dict[str, object] = {}
 _lock = asyncio.Lock()
 _hits: dict[str, deque] = defaultdict(deque)
@@ -90,6 +114,7 @@ async def transcribe(request: Request, audio: UploadFile = File(...), reference:
     if len(raw) > MAX_BYTES:
         raise HTTPException(413, "That file is too big. Keep it under 30 seconds.")
     wave = await asyncio.to_thread(_decode, raw)
+    await asyncio.to_thread(_count_today)
     reference = reference.strip()[:2000]
     out = []
     chosen = [m for m in MODELS if model in ("all", m["id"])]
@@ -97,9 +122,10 @@ async def transcribe(request: Request, audio: UploadFile = File(...), reference:
         raise HTTPException(422, "Unknown model.")
     async with _lock:  # one clip at a time on a small machine
         for m in chosen:
-            t0 = time.monotonic()
+            t0, c0 = time.monotonic(), time.process_time()
             text = await asyncio.to_thread(_models[m["id"]].transcribe, wave, pair)
-            row = {"id": m["id"], "label": m["label"], "transcript": text, "seconds": round(time.monotonic() - t0, 1)}
+            row = {"id": m["id"], "label": m["label"], "transcript": text, "seconds": round(time.monotonic() - t0, 1),
+                   "cpu_seconds": round(time.process_time() - c0, 1)}  # what the host bills for
             if reference:
                 s = score(reference, text, None, pair)
                 row.update(reward=s.reward, other_error=s.other_error, english_error=s.english_error,

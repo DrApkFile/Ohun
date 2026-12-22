@@ -2968,7 +2968,7 @@
  "ci": {
   "network": "local",
   "netuid": 2,
-  "finished": 1797855450.2689552,
+  "finished": 1797977435.268445,
   "spec_version": 601,
   "miners": [
    {
@@ -2990,7 +2990,8 @@
     "rounds": 8
    }
   ],
-  "weights_tx": "1050-0002",
+  "weights_tx": "561-0002",
   "git_commit": null
- }
+ },
+ "try": true
 }

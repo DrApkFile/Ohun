@@ -64,6 +64,13 @@ jobs:
         if: inputs.action == 'results'
         run: |
           U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
-          mkdir -p out && kaggle kernels output "$U/ohun-finetune" -p out
-          cat out/results.json
-          ls out out/ct2 || true
+          mkdir -p out && kaggle kernels output "$U/ohun-finetune" -p out || true
+          ls -la out out/ct2 2>/dev/null || true
+          cat out/results.json 2>/dev/null || true
+          for f in out/*.log; do echo "== $f"; python3 -c "import json,sys
+          raw=open(sys.argv[1]).read()
+          try:
+              lines=[e.get('data','') for e in json.loads(raw)]
+          except Exception:
+              lines=raw.splitlines(True)
+          print(''.join(lines)[-6000:])" "$f"; done

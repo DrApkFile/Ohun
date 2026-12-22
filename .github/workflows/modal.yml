@@ -8,7 +8,7 @@ on:
         required: true
         default: deploy
         type: choice
-        options: [deploy, stop]
+        options: [deploy, time, stop]
 jobs:
   modal:
     runs-on: ubuntu-latest
@@ -29,8 +29,11 @@ jobs:
           modal deploy space/modal_app.py 2>&1 | tee deploy.log
           grep -o 'https://[a-z0-9.-]*\.modal\.run' deploy.log | head -1 > url.txt
           echo "URL: $(cat url.txt)"
+      - name: Use the running server
+        if: inputs.action == 'time'
+        run: echo "https://aghaken25--ohun-try-web.us-east.modal.run" > url.txt
       - name: Time a cold start and real voice notes
-        if: inputs.action == 'deploy'
+        if: inputs.action != 'stop'
         run: |
           URL=$(cat url.txt)
           sleep 5
@@ -39,6 +42,7 @@ jobs:
           for i in 0 1 2; do
             A=$(python3 -c "import json;print(json.load(open('web/data.json'))['clips'][$i]['audio'])")
             t0=$(date +%s%N)
-            curl -s -m 180 -F "audio=@web/$A" -F "model=tuned" "$URL/api/transcribe" | python3 -c "import json,sys; d=json.load(sys.stdin); r=d['results'][0]; print('CLIP', d['seconds_of_audio'], 's audio |', r['seconds'], 's model |', r['cpu_seconds'], 'cpu-s')"
+            curl -s -m 180 -F "audio=@web/$A" -F "model=tuned" "$URL/api/transcribe" | tee out.json | python3 -c "import json,sys; d=json.load(sys.stdin); r=d['results'][0]; print('CLIP', d['seconds_of_audio'], 's audio |', r['seconds'], 's model |', r['cpu_seconds'], 'cpu-s')"
+            head -c 300 out.json; echo
             echo "ROUND TRIP: $(( ($(date +%s%N) - t0) / 1000000 )) ms"
           done

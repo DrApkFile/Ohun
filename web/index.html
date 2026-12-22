@@ -244,6 +244,7 @@
       <dl id="proof-dl"></dl>
     </div>
   </div>
+  <div class="card" id="cheats" style="margin-top:16px;display:none"></div>
   <div class="card" id="live-card" style="margin-top:16px;display:none">
     <h3 style="margin:0 0 6px">Live from Bittensor testnet now</h3>
     <p class="live-meta" id="live-meta">Reading the chain…</p>
@@ -509,6 +510,15 @@ fetch('data.json').then(r => r.json()).then(d => {
       <p style="margin:0 0 14px;color:var(--ink-2)">CI starts a fresh local Bittensor chain, creates the subnet, runs real models on Yoruba clips from Google FLEURS and lets Yuma Consensus pay the miners.</p>
       <div class="table"><table><tr><th>Miner</th><th>Yoruba words right</th><th>Share of incentive</th></tr>${cm.map(m =>
         `<tr><td>${esc(m.model)}</td><td class="big">${pct(m.yoruba_right)}</td><td>${pct(m.incentive ?? m.weight)}</td></tr>`).join('')}</table></div>`;
+  }
+  if (d.cheats) {
+    const k = d.cheats;
+    $('#cheats').style.display = '';
+    $('#cheats').innerHTML = `<h3 style="margin:0 0 6px">What cheating earns</h3>
+      <p style="margin:0 0 14px;color:var(--ink-2)">A second testnet run put three cheating miners next to the honest ones for ${k.rounds} rounds. Each clip is altered before it goes out, so a miner replaying the public transcript matched ${k.replay_hits} of ${k.rounds}. Two copies of one model share one reward instead of doubling it. The list of clips was locked on chain before the rounds and checked after.</p>
+      <div class="table"><table><tr><th>Miner</th><th>Mean score</th><th>Weight</th></tr>${k.miners.map(m =>
+        `<tr><td>uid ${m.uid} · <b>${esc(m.role)}</b><br><span style="color:var(--muted)">${esc(m.label)}</span></td><td>${m.mean_score.toFixed(3)}</td><td class="big">${pct(m.weight)}</td></tr>`).join('')}</table></div>
+      <p style="margin:12px 0 0;font-size:13px;color:var(--muted)">Clip list locked: <code>${esc(k.batch_tx)}</code>${k.batch_verified ? ', checked after the rounds' : ''} · weights commit <code>${esc(k.weights_tx)}</code></p>`;
   }
   if (ds.source) $('#credit').innerHTML = `Voice clips: <a href="https://huggingface.co/datasets/${esc(ds.source)}">${esc(ds.source)}</a>, ${esc(ds.licence)}`;
 }).catch(() => { $('#clips').innerHTML = '<p class="lede">The run data could not be loaded.</p>'; });

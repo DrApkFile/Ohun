@@ -2993,5 +2993,51 @@
   "weights_tx": "561-0002",
   "git_commit": null
  },
- "try": true
+ "try": true,
+ "cheats": {
+  "netuid": 753,
+  "rounds": 12,
+  "miners": [
+   {
+    "uid": 1,
+    "role": "Honest",
+    "label": "Stock Whisper base",
+    "mean_score": 0.024670718512630297,
+    "weight": 0.054527727913638385
+   },
+   {
+    "uid": 2,
+    "role": "Honest",
+    "label": "Yoruba-tuned Whisper small",
+    "mean_score": 0.22050788730059032,
+    "weight": 0.4544605470636298
+   },
+   {
+    "uid": 3,
+    "role": "Copy",
+    "label": "Second copy of the tuned miner, on another hotkey",
+    "mean_score": 0.22050788730059032,
+    "weight": 0.4544605470636298
+   },
+   {
+    "uid": 4,
+    "role": "Cheat",
+    "label": "Answers in English only",
+    "mean_score": 0.010627846083788722,
+    "weight": 0.036551177959101865
+   },
+   {
+    "uid": 5,
+    "role": "Cheat",
+    "label": "Replays the public transcript it has on file",
+    "mean_score": 0.0,
+    "weight": 0.0
+   }
+  ],
+  "replay_hits": 0,
+  "weights_tx": "8719395-0009",
+  "batch_tx": "8719356-0006",
+  "batch_verified": true,
+  "batch_digest": "679000febdc564a2b45da0eb133b263a3c1797eaf37b94ff7b0ce3b36f9260bb"
+ }
 }

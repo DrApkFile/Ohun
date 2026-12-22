@@ -12,6 +12,8 @@ Demo video: — (coming)
 
 Open the judge page: [ohun-web.vercel.app](https://ohun-web.vercel.app). Press play on a voice note. On the left, a stock speech model; on the right, the best miner on the subnet, live on Bittensor testnet. Every Yoruba word is marked green when it was written correctly, tone marks included, and red when it wasn't. No wallet, no account.
 
+Then record your own. The biggest stock Whisper (large-v3, on Groq) answers in about a second, and the Yoruba-tuned miner answers from a server that runs during judging week (Jan 18 to 23). Type what you said and the page scores both with the validator's rule.
+
 Testnet NetUID: **753** (Bittensor testnet, registered Dec 21 2026).
 
 ## The problem
@@ -28,7 +30,7 @@ The gap is data and focus, not model size. That is what an open competition is g
 1. **Validators** draw a held-out clip with a published human transcript, change it slightly (speed, loudness, background noise, leading silence) so it can't be looked up, and send the same bytes to every miner with a signed request.
 2. **Miners** transcribe it with whatever model they like. The reference miner runs Whisper; winning means fine-tuning for mixed speech.
 3. **The score counts the hard words most.** Reward = 1 − (0.7 × error on the non-English words + 0.3 × error on the English words). A miner that transcribes only the English half caps at 0.3.
-4. **Copies earn nothing extra.** If several hotkeys return the same transcript, they split one reward.
+4. **Copies earn nothing extra.** If several hotkeys return the same transcript, or ones at least 95% alike, they split one reward.
 5. **Only validators can call miners.** Requests carry Bittensor's btauth/1 signature bound to the receiving miner, checked against the validator set on chain, so miners can't query each other to copy answers.
 6. **Weights** follow a moving average of rewards and go on chain with `SetWeights` (commit-reveal on testnet).
 
@@ -57,6 +59,20 @@ Subnet 753 runs on the public Bittensor testnet. On Dec 21 2026 the owner's vali
 | uid 2 | community Yoruba fine-tune of Whisper small | 36% | 0.339 | 98% |
 
 On real mixed speech the gap is the one the research describes: the stock model drops nearly every Yoruba word. The run record, with every transcript, score and chain transaction (weights commit `8708730-0006`), is in [`runs/testnet-753-2026-12-21`](runs/testnet-753-2026-12-21), with a manifest of file hashes. Re-run it with `python scripts/testnet_round.py --netuid 753 --wallet-path <wallets>`.
+
+### Cheating on testnet
+
+On Dec 22 2026 a second run on subnet 753 put three cheating miners beside the two honest ones for 12 rounds. Before the rounds, the validator locked the list of clips on chain (a hash of every clip and transcript, extrinsic `8719356-0006`) and checked it after, so the clips weren't picked to suit anyone.
+
+| Miner | What it does | Mean score | Weight committed |
+|---|---|---|---|
+| uid 1 | honest: stock Whisper base | 0.025 | 5% |
+| uid 2 | honest: Yoruba-tuned Whisper small | 0.221 | 45% |
+| uid 3 | copy: the same tuned model on a second hotkey | 0.221 | 45% |
+| uid 4 | cheat: answers in English only | 0.011 | 4% |
+| uid 5 | cheat: replays the public transcript it has on file | 0.000 | 0% |
+
+The replay miner matched 0 of 12 clips, because each clip is altered before it goes out. Running the tuned model twice earned the pair what one honest miner earns, not double. In the last two rounds the tuned miner and its copy timed out at 60 seconds because all five miners shared one 4-core machine; those rounds are kept in the record ([`runs/testnet-753-2026-12-22-cheats`](runs/testnet-753-2026-12-22-cheats), weights commit `8719395-0009`).
 
 Run it yourself:
 
@@ -95,7 +111,8 @@ s.wer           # plain WER looks much better than that
 
 ## Limits
 
-- Public test sets can be memorised. Perturbation stops lookup by audio fingerprint, not a model trained on the test audio; the fix is fresh, evaluation-only clip sets.
+- Public test sets can be memorised. Perturbation stops lookup by audio fingerprint, not a model trained on the test audio; the fix is fresh, evaluation-only clip sets. Locking each batch on chain first lets a validator use private clips and publish them after the round, so anyone can check the scores.
+- The try-it server for the tuned model takes about 70 seconds to start from cold on Modal's free credit, then 5 to 14 seconds per voice note. The page starts it when a judge lands.
 - The English-Yoruba word tagger uses Yoruba spelling (sub-dots, tone marks) and a short list of common bare words; datasets with word-level language tags should pass them in.
 - The open FLEURS clips used in CI are Yoruba read speech. The testnet run uses real code-switched speech, but that set is non-commercial; a reward-paying subnet should score on a commercially licensed set such as YECS.
 - Miners register by proof of work, locally and on testnet, so no registration collateral is locked yet. On testnet, paid registration with collateral on was refused as too much price slippage while the new subnet's pool was tiny; it should work once the pool grows.

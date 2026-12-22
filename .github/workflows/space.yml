@@ -18,7 +18,7 @@ jobs:
       - name: Build the image the Space will run, and smoke-test it
         run: |
           docker build -t ohun-space stage
-          docker run -d --name s -p 7860:7860 ohun-space
+          docker run -d --name ohun-space-test -p 7860:7860 ohun-space
           for i in $(seq 1 60); do curl -sf localhost:7860/api/health && break; sleep 5; done
           ffmpeg -version >/dev/null 2>&1 || sudo apt-get install -y -q ffmpeg
           curl -sf -F "audio=@web/$(python3 -c "import json;print(json.load(open('web/data.json'))['clips'][0]['audio'])")" \

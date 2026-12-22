@@ -31,7 +31,7 @@ EVAL_CLIPS, TIME_LIMIT_S = 600, int(10.5 * 3600)
 OUT = "/kaggle/working"
 started = time.time()
 
-root = os.path.dirname(glob.glob("/kaggle/input/*/manifest-train.jsonl")[0])
+root = os.path.dirname(glob.glob("/kaggle/input/**/manifest-train.jsonl", recursive=True)[0])
 sys.path.insert(0, os.path.join(root, "code"))  # scoring.py and pairs.py, copied by the prepare step
 from ohun.scoring import score  # noqa: E402
 

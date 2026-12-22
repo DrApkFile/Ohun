@@ -6,23 +6,58 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "probe (list what's inside) or extract"
+        description: "probe | prepare (copy to private Kaggle dataset) | train (push Kaggle kernel) | status | results"
         required: true
         default: probe
         type: choice
-        options: [probe, extract]
+        options: [probe, prepare, train, status, results]
+      kaggle_user:
+        description: "Kaggle username (leave empty to read it from the token)"
+        required: false
+        default: ""
 jobs:
   yecs:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
     env:
       MDC_API_KEY: ${{ secrets.MDC_API_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      KUSER: ${{ inputs.kaggle_user }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Check the key is there
-        run: test -n "$MDC_API_KEY" || { echo "MDC_API_KEY secret is missing"; exit 1; }
+      - run: pip install -q soundfile "kaggle>=1.7" huggingface_hub
+      - name: Who am I on Kaggle
+        if: inputs.action != 'probe'
+        run: kaggle config view | grep -v -i token || true
       - name: Probe
         if: inputs.action == 'probe'
         run: python train/yecs_stream.py probe
+      - name: Free disk space
+        if: inputs.action == 'prepare'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+      - name: Prepare the training copy and upload it to a private Kaggle dataset
+        if: inputs.action == 'prepare'
+        run: |
+          python train/yecs_prepare.py --out yecs-kaggle
+          df -h / | tail -1
+          python train/kaggle_push.py dataset --data yecs-kaggle --user "$KUSER"
+      - name: Push the training kernel
+        if: inputs.action == 'train'
+        run: python train/kaggle_push.py kernel --user "$KUSER"
+      - name: Kernel status
+        if: inputs.action == 'status' || inputs.action == 'results'
+        run: |
+          U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
+          kaggle kernels status "$U/ohun-finetune"
+      - name: Fetch results and the model
+        if: inputs.action == 'results'
+        run: |
+          U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
+          mkdir -p out && kaggle kernels output "$U/ohun-finetune" -p out
+          cat out/results.json
+          ls out out/ct2 || true

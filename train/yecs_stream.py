@@ -17,11 +17,12 @@ import sys
 import tarfile
 import urllib.request
 
+UA = "ohun-data-fetch/1.0"  # the site refuses the default Python user agent
 API = "https://datacollective.mozillafoundation.org/api/datasets/{id}/download"
 
 
 def open_stream(dataset: str, key: str):
-    req = urllib.request.Request(API.format(id=dataset), method="POST", headers={"Authorization": f"Bearer {key}"})
+    req = urllib.request.Request(API.format(id=dataset), method="POST", headers={"Authorization": f"Bearer {key}", "User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             session = json.load(r)
@@ -30,7 +31,7 @@ def open_stream(dataset: str, key: str):
         sys.exit(f"Download refused: HTTP {e.code}: {body}")
     print("download session:", {k: v for k, v in session.items() if k not in ("downloadToken", "downloadUrl")})
     url = session["downloadUrl"]
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"}), timeout=120)
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": UA}), timeout=120)
 
 
 def main() -> None:

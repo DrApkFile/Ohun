@@ -48,7 +48,13 @@ jobs:
           python train/kaggle_push.py dataset --data yecs-kaggle --user "$KUSER"
       - name: Push the training kernel
         if: inputs.action == 'train'
-        run: python train/kaggle_push.py kernel --user "$KUSER"
+        run: |
+          U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
+          for i in $(seq 1 90); do
+            st=$(kaggle datasets status "$U/ohun-yecs-train" 2>&1 | tail -1); echo "dataset: $st"
+            [ "$st" = "ready" ] && break; sleep 40
+          done
+          python train/kaggle_push.py kernel --user "$U"
       - name: Kernel status
         if: inputs.action == 'status' || inputs.action == 'results'
         run: |

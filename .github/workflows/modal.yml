@@ -27,7 +27,7 @@ jobs:
         if: inputs.action == 'deploy'
         run: |
           modal deploy space/modal_app.py 2>&1 | tee deploy.log
-          grep -o 'https://[a-z0-9-]*\.modal\.run' deploy.log | head -1 > url.txt
+          grep -o 'https://[a-z0-9.-]*\.modal\.run' deploy.log | head -1 > url.txt
           echo "URL: $(cat url.txt)"
       - name: Time a cold start and real voice notes
         if: inputs.action == 'deploy'

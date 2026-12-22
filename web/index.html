@@ -395,6 +395,12 @@ function initTry(d) {
     const ids = ['stock', 'tuned'];
     $('#try-out').innerHTML = ids.map(id => `<div class="ans ${id === 'tuned' ? 'win' : ''}" id="out-${id}"><h3><span>${MODELS[id]}</span><span>working…</span></h3><div class="score"><small>Listening…</small></div></div>`).join('');
     status('Transcribing with both models.');
+    // A cold tuned-model server took about 70 s to start in our tests; say so
+    // rather than leave a judge looking at "Listening…".
+    const slow = setTimeout(() => {
+      const box = document.querySelector('#out-tuned .score small');
+      if (box && box.textContent === 'Listening…') box.textContent = 'Its server is starting. The first answer can take about a minute; after that it takes seconds.';
+    }, 8000);
     const problems = [];
     await Promise.all(ids.map(async id => {
       try {
@@ -408,6 +414,7 @@ function initTry(d) {
         if (e.message !== 'offline') problems.push(msg);
       }
     }));
+    clearTimeout(slow);
     status(problems.length ? problems[0] : `Done in ${((Date.now() - t) / 1000).toFixed(1)} s.`, !!problems.length);
     if (!said) $('#try-out').insertAdjacentHTML('beforeend', '<p style="font-size:13px;color:var(--muted);margin:0">Type what you said to see each model scored on the Yoruba words.</p>');
     $('#go').disabled = false;

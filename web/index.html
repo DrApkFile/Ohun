@@ -117,6 +117,28 @@
   dd { margin:0; font-variant-numeric:tabular-nums; min-width:0; }
   code { font:13px ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--soft); padding:2px 6px; border-radius:6px; }
 
+
+  /* try it */
+  .try { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .rec { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .mic { width:64px; height:64px; border-radius:50%; border:0; background:var(--sun-1); color:#fff; cursor:pointer; display:grid; place-items:center; flex:none; }
+  .mic svg { width:24px; height:24px; }
+  .mic.on { background:var(--ink); animation:pulse 1.2s infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(255,122,69,.5); } 70% { box-shadow:0 0 0 14px rgba(255,122,69,0); } 100% { box-shadow:0 0 0 0 rgba(255,122,69,0); } }
+  .rec .hint { color:var(--ink-2); font-size:15px; }
+  .rec .clock { font-variant-numeric:tabular-nums; color:var(--muted); font-size:14px; }
+  .samples { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .chip-btn { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 14px; font:inherit; font-size:13.5px; cursor:pointer; }
+  .chip-btn:hover { border-color:var(--ink-2); }
+  textarea { width:100%; min-height:84px; margin-top:16px; border:1px solid var(--line); border-radius:14px; padding:12px 14px; font:inherit; font-size:15px; background:var(--surface); resize:vertical; }
+  .row-btns { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .status { font-size:14px; color:var(--muted); min-height:20px; margin-top:12px; }
+  .status.err { color:var(--miss); }
+  .yo.heard { background:#fdeee5; color:#a8431c; }
+  .live-meta { font-size:13px; color:var(--muted); margin:-4px 0 12px; }
+  .tag { display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--ink-2); }
+  .tag.v { background:var(--ink); color:#fff; }
+
   footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--muted); font-size:13px; }
   footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 
@@ -129,7 +151,7 @@
     nav .links .hide-sm { display:none; }
     .hero { padding:56px 0 36px; }
     .orb { width:380px; height:380px; right:-180px; top:-80px; }
-    .compare, .answers, .steps { grid-template-columns:1fr; }
+    .compare, .answers, .steps, .try { grid-template-columns:1fr; }
     section { padding:52px 0; }
     .clip { padding:16px; }
     .play { width:46px; height:46px; }
@@ -140,6 +162,7 @@
 <nav id="nav"><div class="wrap">
   <a class="brand" href="#"><img class="mark" src="ohun-mark.svg" alt="">Ohùn</a>
   <div class="links">
+    <a class="hide-sm" href="#try" id="nav-try" style="display:none">Try it</a>
     <a class="hide-sm" href="#listen">Listen</a>
     <a class="hide-sm" href="#how">How it works</a>
     <a class="hide-sm" href="#proof">Proof</a>
@@ -159,6 +182,27 @@
   <div class="compare" id="compare"></div>
   <div class="foot" id="compare-foot"></div>
 </div></header>
+
+
+<section id="try" style="display:none"><div class="wrap">
+  <p class="eyebrow">Try it yourself</p>
+  <h2>Say something in Yoruba and English.</h2>
+  <p class="lede">Record up to 20 seconds or upload a voice note. The two models the miners on the subnet run will both transcribe it. Type what you said, and the page scores them the way the validator does.</p>
+  <div class="try">
+    <div class="card">
+      <div class="rec">
+        <button class="mic" id="mic" aria-label="Record"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg></button>
+        <div><div class="hint" id="mic-hint">Tap to record</div><div class="clock" id="clock"></div></div>
+        <label class="btn light" style="margin-left:auto">Upload a file<input type="file" id="file" accept="audio/*" hidden></label>
+      </div>
+      <div class="samples" id="samples"></div>
+      <textarea id="said" placeholder="What you said (optional). Type it to score both models."></textarea>
+      <div class="row-btns"><button class="btn dark" id="go" disabled>Transcribe</button><span class="status" id="try-status"></span></div>
+      <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0">Runs on a small free server, one clip at a time. Recordings are not stored.</p>
+    </div>
+    <div id="try-out" class="answers" style="grid-template-columns:1fr;margin-top:0"></div>
+  </div>
+</div></section>
 
 <section id="listen"><div class="wrap">
   <p class="eyebrow">Real voice notes</p>
@@ -199,6 +243,11 @@
       <h3 style="margin:0 0 14px">Details</h3>
       <dl id="proof-dl"></dl>
     </div>
+  </div>
+  <div class="card" id="live-card" style="margin-top:16px;display:none">
+    <h3 style="margin:0 0 6px">Live from Bittensor testnet now</h3>
+    <p class="live-meta" id="live-meta">Reading the chain…</p>
+    <div class="table"><table id="live-table"></table></div>
   </div>
   <div class="card" id="ci" style="margin-top:16px;display:none"></div>
 </div></section>
@@ -270,7 +319,90 @@ function clipCard(c, best) {
   return el;
 }
 
+
+/* ---------- try it yourself + live subnet ---------- */
+function initTry(d) {
+  const API = d.api;
+  if (!API) return;
+  $('#try').style.display = ''; $('#nav-try').style.display = ''; $('#live-card').style.display = '';
+  let blob = null, refText = '', rec = null, chunks = [], timer = null, t0 = 0;
+  const status = (m, err) => { const s = $('#try-status'); s.textContent = m || ''; s.classList.toggle('err', !!err); };
+  const ready = (b, label, ref) => { blob = b; refText = ref || ''; $('#said').value = refText; $('#go').disabled = !b; status(label); };
+
+  (d.clips || []).slice(0, 3).forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'chip-btn'; b.textContent = `Sample voice note ${i + 1}`;
+    b.onclick = async () => { status('Loading sample…'); const r = await fetch(c.audio); ready(await r.blob(), `Sample ${i + 1} ready. Its human transcript is filled in.`, c.tokens.join(' ')); };
+    $('#samples').appendChild(b);
+  });
+  $('#file').onchange = (e) => { const f = e.target.files[0]; if (f) ready(f, `${f.name} ready.`); };
+  $('#mic').onclick = async () => {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec = new MediaRecorder(stream); chunks = [];
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop()); clearInterval(timer);
+        $('#mic').classList.remove('on'); $('#mic-hint').textContent = 'Tap to record again';
+        ready(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), 'Recording ready.');
+      };
+      rec.start(); t0 = Date.now(); $('#mic').classList.add('on'); $('#mic-hint').textContent = 'Recording… tap to stop';
+      timer = setInterval(() => { const s = (Date.now() - t0) / 1000; $('#clock').textContent = s.toFixed(0) + ' s of 20'; if (s >= 20) rec.stop(); }, 250);
+    } catch (e) { status('The browser did not allow the microphone. You can upload a file instead.', true); }
+  };
+  $('#go').onclick = async () => {
+    if (!blob) return;
+    $('#go').disabled = true;
+    const said = $('#said').value.trim();
+    const fd = new FormData(); fd.append('audio', blob, 'voice'); fd.append('reference', said);
+    status('Transcribing with both models. This takes about 15 to 40 seconds.');
+    const t = Date.now();
+    try {
+      const r = await fetch(API + '/api/transcribe', { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || `The server answered ${r.status}.`);
+      status(`Done in ${((Date.now() - t) / 1000).toFixed(0)} s.`);
+      showTry(j);
+    } catch (e) {
+      status(e.message.includes('Failed to fetch') ? 'The server is waking up. Try again in a minute.' : e.message, true);
+    } finally { $('#go').disabled = false; }
+  };
+  fetch(API + '/api/health').catch(() => {});  // wake a sleeping server early
+  readLive(API); setInterval(() => readLive(API), 30000);
+}
+
+function showTry(j) {
+  const rows = j.results.map(m => {
+    let body, head;
+    if (j.scored) {
+      head = `${pct(1 - m.other_error)} <small>of Yoruba words right</small>`;
+      body = words(m.tokens, m.langs, m.hits);
+    } else {
+      const yo = m.words.filter(w => w.lang !== 'en').length;
+      head = `${yo} <small>Yoruba words heard</small>`;
+      body = m.words.map(w => w.lang === 'en' ? `<span class="tok en">${esc(w.w)}</span>` : `<span class="tok yo heard">${esc(w.w)}</span>`).join(' ') || '<span class="en">(nothing heard)</span>';
+    }
+    return `<div class="ans ${m.id === 'tuned' ? 'win' : ''}"><h3><span>${esc(m.label)}</span><span>${m.seconds} s</span></h3>
+      <div class="score">${head}</div><div class="words">${body}</div>
+      <details><summary>What it wrote</summary><p>“${esc(m.transcript)}”</p></details></div>`;
+  }).join('');
+  $('#try-out').innerHTML = rows + (j.scored ? '' : '<p style="font-size:13px;color:var(--muted);margin:0">Type what you said to see each model scored on the Yoruba words.</p>');
+}
+
+async function readLive(API) {
+  try {
+    const r = await fetch(API + '/api/metagraph'); const g = await r.json();
+    if (!r.ok) throw new Error(g.detail);
+    $('#live-meta').textContent = `Subnet ${g.netuid} · block ${g.block.toLocaleString()} · read ${new Date(g.read_at * 1000).toLocaleTimeString()}`;
+    $('#live-table').innerHTML = '<tr><th>UID</th><th>Role</th><th>Serving</th><th>Incentive</th></tr>' + g.neurons.map(n =>
+      `<tr><td>${n.uid}<br><span style="color:var(--muted);font-size:12px">${esc(n.hotkey.slice(0, 8))}…</span></td>
+       <td>${n.hotkey === g.owner_hotkey ? '<span class="tag v">owner · validator</span>' : n.validator ? '<span class="tag v">validator</span>' : '<span class="tag">miner</span>'}</td>
+       <td>${n.serving ? 'yes' : 'no'}</td><td>${(n.incentive * 100).toFixed(1)}%</td></tr>`).join('');
+  } catch (e) { $('#live-meta').textContent = 'Could not read the chain just now. It retries every 30 seconds.'; }
+}
+
 fetch('data.json').then(r => r.json()).then(d => {
+  initTry(d);
   const run = d.run, ms = run.miners;
   const best = [...ms].sort((a, b) => (b.yoruba_right ?? -1) - (a.yoruba_right ?? -1))[0];
   const worst = ms.find(m => m !== best);

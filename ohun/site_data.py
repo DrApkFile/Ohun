@@ -89,9 +89,9 @@ def summary(ev: dict, models: dict) -> dict:
 
 
 
-def page_data(ev: dict, data_dir: Path, out_dir: Path | None = None, ci: dict | None = None) -> dict:
+def page_data(ev: dict, data_dir: Path, out_dir: Path | None = None, ci: dict | None = None, api: str | None = None) -> dict:
     models = {m["uid"]: label(m["model"]) for m in ev.get("miners", [])}
-    data = {"run": summary(ev, models), "clips": clips_from(ev, data_dir, models, out_dir)}
+    data = {"run": summary(ev, models), "clips": clips_from(ev, data_dir, models, out_dir), "api": api}
     dataset = data_dir / "dataset.json"
     if dataset.exists():
         data["dataset"] = json.loads(dataset.read_text())

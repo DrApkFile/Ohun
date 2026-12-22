@@ -22,7 +22,7 @@ jobs:
       - run: pip install -q modal
       - name: Switch off
         if: inputs.action == 'stop'
-        run: echo y | modal app stop ohun-try; modal app list
+        run: modal app stop --yes ohun-try && modal app list
       - name: Switch on
         if: inputs.action == 'deploy'
         run: |

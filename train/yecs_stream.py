@@ -26,7 +26,8 @@ def open_stream(dataset: str, key: str):
         with urllib.request.urlopen(req, timeout=60) as r:
             session = json.load(r)
     except urllib.error.HTTPError as e:
-        sys.exit(f"Download refused: HTTP {e.code}. 403 usually means the dataset terms are not accepted on this account yet.")
+        body = e.read()[:400].decode("utf-8", "replace")
+        sys.exit(f"Download refused: HTTP {e.code}: {body}")
     print("download session:", {k: v for k, v in session.items() if k not in ("downloadToken", "downloadUrl")})
     url = session["downloadUrl"]
     return urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"}), timeout=120)

@@ -62,7 +62,7 @@ jobs:
         if: success()
         run: |
           python scripts/fetch_clips.py --source silencio-yo --limit 100 --out data_demo
-          python scripts/build_site.py --run runs/testnet-753-2026-12-21/testnet_run.json --data data_demo --ci evidence/localnet_run.json --api https://drapkfile-ohun.hf.space
+          python scripts/build_site.py --run runs/testnet-753-2026-12-21/testnet_run.json --data data_demo --ci evidence/localnet_run.json
           python -m playwright install --with-deps chromium
           python scripts/screenshot_site.py site
           python scripts/manifest.py evidence

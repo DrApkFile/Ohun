@@ -36,10 +36,26 @@ image = (
 app = modal.App("ohun-try", image=image)
 
 
-@app.function(cpu=(0.25, 4.0), memory=(1536, 3072), scaledown_window=300, timeout=600, max_containers=1)
+@app.cls(cpu=(0.25, 4.0), memory=(1536, 3072), scaledown_window=300, timeout=600, max_containers=1,
+         enable_memory_snapshot=True)
 @modal.concurrent(max_inputs=8)
-@modal.asgi_app()
-def web():
-    from space.app import app as fastapi_app
+class Try:
+    @modal.enter(snap=True)
+    def load(self) -> None:
+        # Loaded once, then saved in a memory snapshot so later cold starts
+        # restore it instead of reading the model from disk again.
+        import os
 
-    return fastapi_app
+        os.environ["OHUN_WARM_ON_STARTUP"] = "0"
+        from space import app as server
+
+        server.load_models()
+        self.server = server
+
+    @modal.enter(snap=False)
+    def warm(self) -> None:
+        self.server.warm_up()
+
+    @modal.asgi_app()
+    def web(self):
+        return self.server.app

@@ -31,7 +31,7 @@ jobs:
           echo "URL: $(cat url.txt)"
       - name: Use the running server
         if: inputs.action == 'time'
-        run: echo "https://aghaken25--ohun-try-web.us-east.modal.run" > url.txt
+        run: echo "https://aghaken25--ohun-try-try-web.us-east.modal.run" > url.txt
       - name: Time a cold start and real voice notes
         if: inputs.action != 'stop'
         run: |

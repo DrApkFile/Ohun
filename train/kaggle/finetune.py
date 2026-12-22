@@ -12,11 +12,16 @@ Preregistered (changing any of these starts a new, labelled run):
   fp16, at most 4000 steps or 10.5 hours, eval on 600 validation clips.
 """
 
+import subprocess
+import sys
+
+# Not in Kaggle's image: the validator's scorer and the CTranslate2 converter.
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "jiwer>=4", "ctranslate2"], check=True)
+
 import glob
 import json
 import os
 import random
-import sys
 import time
 
 import numpy as np

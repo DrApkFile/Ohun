@@ -31,10 +31,12 @@ class WhisperTranscriber:
     """faster-whisper backend. Any Whisper checkpoint converted to CTranslate2
     works; a Yoruba-English fine-tune is where miners compete."""
 
-    def __init__(self, model: str, device: str = "auto", compute_type: str = "int8"):
+    def __init__(self, model: str, device: str = "auto", compute_type: str = "int8", cpu_threads: int = 0):
         from faster_whisper import WhisperModel  # optional dependency
 
-        self._model = WhisperModel(model, device=device, compute_type=compute_type)
+        # cpu_threads 0 lets CTranslate2 choose; containers with a fractional
+        # CPU request can make it pick one thread, so hosts may set it.
+        self._model = WhisperModel(model, device=device, compute_type=compute_type, cpu_threads=cpu_threads)
 
     def transcribe(self, wave: np.ndarray, pair: str) -> str:
         # Decode in the non-English language: Whisper keeps English words it
@@ -63,7 +65,9 @@ def load_transcriber(model: str) -> Transcriber:
     faster-whisper model name or path."""
     if model.startswith("hf:"):
         return HFTranscriber(model[3:])
-    return WhisperTranscriber(model, device="cpu")
+    import os
+
+    return WhisperTranscriber(model, device="cpu", cpu_threads=int(os.environ.get("OHUN_CPU_THREADS", "0")))
 
 
 def build_app(

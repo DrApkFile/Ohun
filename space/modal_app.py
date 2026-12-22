@@ -28,7 +28,7 @@ image = (
     .pip_install("bittensor>=11.3,<12", "fastapi", "uvicorn", "python-multipart", "httpx", "numpy", "soundfile",
                  "jiwer>=4", "pydantic>=2", "faster-whisper", "transformers")
     .env({"HF_HOME": "/models/hf", "OHUN_TUNED": "/models/tuned-ct2", "OHUN_MODELS": "tuned",
-          "OHUN_DAILY_CAP": "150", "OHUN_CAP_DICT": "ohun-try-daily"})
+          "OHUN_DAILY_CAP": "150", "OHUN_CPU_THREADS": "4", "OHUN_CAP_DICT": "ohun-try-daily"})
     .run_function(_fetch_model)
     .add_local_python_source("ohun", "space")
 )

@@ -77,6 +77,12 @@ def _load() -> None:
             _models[m["id"]] = WhisperTranscriber(m["model"], device="cuda", compute_type="int8_float16")
         else:
             _models[m["id"]] = load_transcriber(m["model"])
+    # One short run at start-up, so a judge's first voice note doesn't pay the
+    # first-inference cost. The page pings /api/health as it loads, which
+    # starts the server and this warm-up while the judge reads.
+    quiet = np.zeros(16000 * 2, np.float32)
+    for t in _models.values():
+        t.transcribe(quiet, "en-yo")
 
 
 def _decode(raw: bytes) -> np.ndarray:

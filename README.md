@@ -95,9 +95,12 @@ ohun-validator --netuid <N> --wallet <coldkey>/<hotkey> --manifest data/manifest
 
 ## Business case
 
-- **Who pays:** businesses that live on voice notes and calls in mixed languages: logistics and supplier networks, health lines, banks' customer service, media monitoring.
-- **How:** the subnet sells transcripts as a subnet service priced in gamma, with signed requests, so revenue doesn't depend on emissions alone.
-- **First market:** Nigeria, English-Yoruba, where the failure is largest and best measured. Then Pidgin, Hausa and Igbo, then other code-switched pairs worldwide.
+- **Who pays:** teams that live on voice notes and calls in mixed languages: customer service at banks and fintechs, logistics and supplier networks, health lines. One live example: a health company already pays an African speech startup to transcribe WhatsApp voice messages in local accents ([TechCabal, Mar 2026](https://techcabal.com/2026/03/05/intron-expands-sahara-to-57-languages/)).
+- **Why now:** WhatsApp is on 95% of Nigerian smartphones, and 75% of people surveyed had a smartphone in 2025, up from 64% in 2023 ([Orange and KPMG Nigeria Smartphone Study](https://brandspurng.com/2026/09/26/whatsapp-installed-on-95-of-nigerian-smartphones-study-finds/)). The big transcription APIs charge $0.10 to $0.39 an hour ([Soniox price comparison, Sep 2026](https://soniox.com/compare/stt/pricing)) and still drop the Yoruba words.
+- **How the subnet earns:** validators sell the best miner's transcripts through a signed API, priced against those big APIs, so the subnet's income doesn't rest on emissions alone. Every score is public, so a buyer can check accuracy before paying.
+- **Competition:** Intron, a Nigerian startup, sells African speech recognition in 57 languages and says bilingual Yoruba models are in development (same TechCabal article). Ohùn's difference is an open competition with public scores: anyone can enter a better model and get paid for it, and a new language pair needs only a word tagger and clips.
+- **First market:** Nigeria, English-Yoruba, where the failure is largest and best measured. Then Pidgin, Hausa and Igbo, then other code-switched pairs.
+- **Not yet done:** no paying customer. The next step is three conversations with Nigerian teams that handle voice notes, to set the first price.
 
 ## Use it as a library
 

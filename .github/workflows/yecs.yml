@@ -10,7 +10,7 @@ on:
         required: true
         default: probe
         type: choice
-        options: [probe, prepare, train, status, results]
+        options: [probe, prepare, train, status, logs, results]
       kaggle_user:
         description: "Kaggle username (leave empty to read it from the token)"
         required: false
@@ -60,6 +60,11 @@ jobs:
         run: |
           U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
           kaggle kernels status "$U/ohun-finetune"
+      - name: Training log so far (scores and loss only)
+        if: inputs.action == 'logs'
+        run: |
+          U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
+          kaggle kernels logs "$U/ohun-finetune" 2>&1 | grep -E "yoruba_right|'loss'|training clips|Traceback|Error" | tail -25
       - name: Fetch results and the model
         if: inputs.action == 'results'
         run: |

@@ -79,6 +79,31 @@ jobs:
           mkdir -p out && kaggle kernels output "$U/ohun-finetune" -p out || true
           ls -la out out/ct2 2>/dev/null || true
           cat out/results.json 2>/dev/null || true
+      - name: Score the new model on the natural voice notes
+        if: inputs.action == 'results'
+        run: |
+          test -f out/ct2/model.bin || { echo "no model in the output yet"; exit 0; }
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -e ".[miner]" huggingface_hub pyarrow transformers
+          python scripts/fetch_clips.py --source silencio-yo --limit 100 --out data_demo
+          ct2-transformers-converter --model oluwagbotty/whisper-small-yoruba --output_dir base-ct2 --quantization int8
+          python train/eval_natural.py before=base-ct2 after=out/ct2 --out natural_eval.json
+      - name: Keep the model in a private Hugging Face repo
+        if: inputs.action == 'results' && env.HF_TOKEN != ''
+        run: |
+          test -f out/ct2/model.bin || exit 0
+          python - <<'PY'
+          import json, os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo = "DrApkFile/ohun-miner-yecs"
+          api.create_repo(repo, private=True, exist_ok=True)
+          api.upload_folder(folder_path="out/ct2", repo_id=repo, commit_message="fine-tune from Kaggle run")
+          api.upload_file(path_or_fileobj="out/results.json", path_in_repo="results.json", repo_id=repo)
+          if os.path.exists("natural_eval.json"):
+              api.upload_file(path_or_fileobj="natural_eval.json", path_in_repo="natural_eval.json", repo_id=repo)
+          print("saved to private repo", repo)
+          PY
           for f in out/*.log; do echo "== $f"; python3 -c "import json,sys
           raw=open(sys.argv[1]).read()
           try:

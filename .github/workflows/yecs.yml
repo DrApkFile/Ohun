@@ -64,7 +64,14 @@ jobs:
         if: inputs.action == 'logs'
         run: |
           U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
-          timeout 90 kaggle kernels logs "$U/ohun-finetune" -f > klog.txt 2>&1 || true; wc -c klog.txt; [ $(wc -c < klog.txt) -lt 1000 ] && cat klog.txt; grep -o -E "(yoruba_right[^}]*|'loss': [0-9.]+|'epoch': [0-9.]+|[0-9]+ training clips|Traceback|[A-Za-z]*Error[^\\]{0,120})" klog.txt | tail -30
+          timeout 90 kaggle kernels logs "$U/ohun-finetune" -f > klog.txt 2>&1 || true; wc -c klog.txt
+          python3 - <<'PY'
+          import re
+          t = open("klog.txt", encoding="utf-8", errors="replace").read().replace("\\'", "'").replace('\\"', '"')
+          for pat in (r"\d+ training clips", r"\{'tag'[^}]*\}", r"'loss': [0-9.e-]+[^}]{0,80}", r"\d+/\d+ \[[0-9:]+<[0-9:]+, *[0-9.]+ *s/it\]", r"\d+/\d+ \[[0-9:]+<[0-9:]+, *[0-9.]+ *it/s\]", r"[A-Za-z]+Error: .{0,160}"):
+              hits = re.findall(pat, t)
+              print(pat[:18], "->", hits[-3:] if hits else "none")
+          PY
       - name: Fetch results and the model
         if: inputs.action == 'results'
         run: |

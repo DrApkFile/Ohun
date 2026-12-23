@@ -107,35 +107,73 @@ async def main(a) -> int:
 
         clips = load_manifest(a.manifest)
         rng = np.random.default_rng(a.seed)
-        order = rng.permutation(len(clips))[: a.rounds]
-        # Commit to this batch on chain before any miner hears a clip.
-        batch = new_batch([item_for(clips[int(i)].clip_id, clips[int(i)].audio_path, clips[int(i)].reference) for i in order])
-        r = await chain.execute(bt.SetChannelCommitment(netuid=a.netuid, channel=CHANNEL, data=commitment_text(batch), max_burn_tao=0), owner)
-        step("commit clip batch on chain", r.success, rd(r))
-        cm = await chain.read("channel_commitment", netuid=a.netuid, channel=CHANNEL, hotkey_ss58=owner.hotkey.ss58_address)
-        ev["batch"] = {**batch, "commit": rd(r), "commit_block": getattr(cm, "block", None), "verified": verify(batch, getattr(cm, "data", None))}
-        step("batch commitment reads back and verifies", ev["batch"]["verified"], getattr(cm, "data", None))
-        rounds = []
+        deadline = time.time() + a.hours * 3600 if a.hours else None
+        timeline = out.with_suffix(".timeline.jsonl")
+        ema, rounds, batches, weight_sets = MovingScores(), [], [], []
+        last_weights = time.time()
+
+        async def snapshot(tag: str) -> None:
+            # Incentive and each miner's deposit, read from the chain.
+            mg = await chain.subnets.metagraph(a.netuid, commitments=False)
+            row = {"time": time.time(), "block": mg.block, "tag": tag, "miners": []}
+            for m in miners:
+                n = next((x for x in mg.neurons if x.hotkey == m.hotkey), None)
+                c = await chain.collateral.miner_collateral(a.netuid, m.hotkey)
+                row["miners"].append({"uid": m.uid, "incentive": float(getattr(n, "incentive", 0) or 0),
+                                      "locked_alpha": str(c["locked_alpha"]) if c else None,
+                                      "earned_alpha": str(c["earned_alpha"]) if c else None})
+            with timeline.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row) + "\n")
+            print("SNAPSHOT", json.dumps(row), flush=True)
+
+        if deadline:
+            await snapshot("start")
         async with httpx.AsyncClient() as http:
-            for i in order:
-                rec = await run_round(http, owner, miners, clips[int(i)], rng)
-                rec["block"] = (await chain.subnets.metagraph(a.netuid, commitments=False)).block
-                rounds.append(rec)
-                with out.with_suffix(".rounds.jsonl").open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                print("round", rec["clip_id"], rec["final"], flush=True)
+            while True:
+                order = rng.permutation(len(clips))[: a.rounds]
+                # Commit to this batch on chain before any miner hears a clip.
+                batch = new_batch([item_for(clips[int(i)].clip_id, clips[int(i)].audio_path, clips[int(i)].reference) for i in order])
+                r = await chain.execute(bt.SetChannelCommitment(netuid=a.netuid, channel=CHANNEL, data=commitment_text(batch), max_burn_tao=0), owner)
+                step("commit clip batch on chain", r.success, rd(r))
+                cm = await chain.read("channel_commitment", netuid=a.netuid, channel=CHANNEL, hotkey_ss58=owner.hotkey.ss58_address)
+                b = {**batch, "commit": rd(r), "commit_block": getattr(cm, "block", None), "verified": verify(batch, getattr(cm, "data", None))}
+                step("batch commitment reads back and verifies", b["verified"], getattr(cm, "data", None))
+                batches.append(b if not deadline else {k: b[k] for k in ("digest", "commit", "commit_block", "verified")})
+                for i in order:
+                    rec = await run_round(http, owner, miners, clips[int(i)], rng)
+                    rec["block"] = (await chain.subnets.metagraph(a.netuid, commitments=False)).block
+                    ema.update(rec["final"])
+                    rounds.append(rec if not deadline else {"clip_id": rec["clip_id"], "final": rec["final"], "block": rec["block"]})
+                    with out.with_suffix(".rounds.jsonl").open("a", encoding="utf-8") as f:
+                        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    print("round", rec["clip_id"], rec["final"], flush=True)
+                if not deadline:
+                    break
+                if time.time() - last_weights >= a.weights_every or time.time() >= deadline:
+                    w = ema.weights()
+                    if w:
+                        r = await chain.execute(bt.SetWeights(netuid=a.netuid, weights=w), owner)
+                        step("set weights (commit-reveal)", r.success, rd(r))
+                        weight_sets.append({"time": time.time(), "weights": w, "result": rd(r)})
+                    last_weights = time.time()
+                    await snapshot("after weights")
+                    ev.update(rounds_done=len(rounds), batches=batches, weight_sets=weight_sets)
+                    out.write_text(json.dumps(ev, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+                if time.time() >= deadline:
+                    break
+        ev["batch"] = batches[0]
         ev["rounds"] = rounds
-        ema = MovingScores()
-        for r in rounds:
-            ema.update(r["final"])
         ema.save(out.with_name("testnet_scores.json"), {m.uid: m.hotkey for m in miners})
         ev["replay_lookups"] = {n: {"lookups": t.lookups, "hits": t.hits} for n, t in shared.items() if isinstance(t, adversaries.Replay)}
         ev["mean_final_reward"] = {m.uid: statistics.fmean(r["final"][m.uid] for r in rounds) for m in miners}
         ev["weights"] = ema.weights()
-        if ev["weights"]:
+        if ev["weights"] and not deadline:
             r = await chain.execute(bt.SetWeights(netuid=a.netuid, weights=ev["weights"]), owner)
             step("set weights (commit-reveal)", r.success, rd(r))
             ev["set_weights"] = rd(r)
+        if deadline:
+            ev.update(batches=batches, weight_sets=weight_sets, set_weights=weight_sets[-1]["result"] if weight_sets else None)
+            await snapshot("end")
         for s in servers:
             s.should_exit = True
     ev["finished"] = time.time()
@@ -155,7 +193,9 @@ if __name__ == "__main__":
     ap.add_argument("--model-a", default="base")
     ap.add_argument("--model-b", default="hf:oluwagbotty/whisper-small-yoruba")
     ap.add_argument("--manifest", default="data_demo/manifest.jsonl")
-    ap.add_argument("--rounds", type=int, default=10)
+    ap.add_argument("--rounds", type=int, default=10, help="clips per committed batch")
+    ap.add_argument("--hours", type=float, default=0, help="keep running batches this long (0 = one batch)")
+    ap.add_argument("--weights-every", type=float, default=1800, help="seconds between weight commits in a long run")
     ap.add_argument("--seed", type=int, default=20261221)
     ap.add_argument("--ip", default="auto")
     ap.add_argument("--evidence", default="evidence/testnet_run.json")

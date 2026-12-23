@@ -1,0 +1,368 @@
+{
+ "network": "test",
+ "netuid": 753,
+ "ip": "192.0.2.2",
+ "started": 1797985513.6979501,
+ "steps": [
+  {
+   "step": "miner ohun-miner-a/default up with base",
+   "ok": true,
+   "detail": 2.0
+  },
+  {
+   "step": "serve axon ohun-miner-a/default 192.0.2.2:8091",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720108-0008"
+   }
+  },
+  {
+   "step": "miner ohun-miner-b/default up with /tmp/tuned-ct2",
+   "ok": true,
+   "detail": 4.3
+  },
+  {
+   "step": "serve axon ohun-miner-b/default 192.0.2.2:8092",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720111-0007"
+   }
+  },
+  {
+   "step": "miner ohun-cheat/english up with english",
+   "ok": true,
+   "detail": 0.7
+  },
+  {
+   "step": "serve axon ohun-cheat/english 192.0.2.2:8093",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720114-0007"
+   }
+  },
+  {
+   "step": "miners published on chain",
+   "ok": true,
+   "detail": [
+    "192.0.2.2:8091",
+    "192.0.2.2:8092",
+    "192.0.2.2:8093"
+   ]
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720117-0007"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:30e2e27072eabe838314395f5eac8a3e0df6a16d5358fe1635f5ba67ffeed26f"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720149-0006"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:ea32f6fbcf75fd32cccba321efe727b0e37c2d3940020bffb5ab5a79a326b0f3"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720182-0006"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:14a57ed74791a453c622fcda0e7f54e6610a3d15cdc8402a3644045598903b34"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720209-0006"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:00c18eda6baf12a5db39e9e8b73d9635ffdecb8694da6a9322ce2f2306e4620f"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720242-0006"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:816bd6862250589dcd9b21236ca8785f49d5ecc6606f11c5ac3dc7343b6420ee"
+  },
+  {
+   "step": "set weights (commit-reveal)",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720276-0008"
+   }
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720279-0006"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:93742c9dd47e65011dcebf370961e7dfa374b47d5c8ef3d3aa2deafe3bf58270"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720305-0006"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:ab5a016c210923e5ffe09de076051fd785907f8c86716727dc9f9966c1525904"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720339-0007"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:a3e4209c82b11287d93c997b27d73897e7c1d53cc1265fc51ea6b2be6801b299"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720376-0007"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:0b144660a0afd33a03af3a513dc1e7dec8a439dca8d85b98d8586f7d2dc9eaf2"
+  },
+  {
+   "step": "commit clip batch on chain",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720405-0007"
+   }
+  },
+  {
+   "step": "batch commitment reads back and verifies",
+   "ok": true,
+   "detail": "ohun:batch:54b2d0f8335e9661b0b96dc97462a3b6765d5a2632b4c3070e7b5517d485fe32"
+  },
+  {
+   "step": "set weights (commit-reveal)",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720430-0006"
+   }
+  }
+ ],
+ "miners": [
+  {
+   "uid": 1,
+   "hotkey": "5D5CoJXXeWZxhUqWJfJPUgJUv3UgcimmSbp5kx4BmMkXRJKc",
+   "endpoint": "192.0.2.2:8091",
+   "model": "base"
+  },
+  {
+   "uid": 2,
+   "hotkey": "5FsiaxpXWA83AXLnWcjTtHvQJUM1hCj7BBNdFWsoRk2XDtpL",
+   "endpoint": "192.0.2.2:8092",
+   "model": "/tmp/tuned-ct2"
+  },
+  {
+   "uid": 4,
+   "hotkey": "5EAPL6yE7g1GVcCj1nAUwGGywDjJ8qSmH3mfWeMKCFy1tN82",
+   "endpoint": "192.0.2.2:8093",
+   "model": "english"
+  }
+ ],
+ "rounds_done": 120,
+ "batches": [
+  {
+   "digest": "30e2e27072eabe838314395f5eac8a3e0df6a16d5358fe1635f5ba67ffeed26f",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720117-0007"
+   },
+   "commit_block": 8720117,
+   "verified": true
+  },
+  {
+   "digest": "ea32f6fbcf75fd32cccba321efe727b0e37c2d3940020bffb5ab5a79a326b0f3",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720149-0006"
+   },
+   "commit_block": 8720149,
+   "verified": true
+  },
+  {
+   "digest": "14a57ed74791a453c622fcda0e7f54e6610a3d15cdc8402a3644045598903b34",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720182-0006"
+   },
+   "commit_block": 8720182,
+   "verified": true
+  },
+  {
+   "digest": "00c18eda6baf12a5db39e9e8b73d9635ffdecb8694da6a9322ce2f2306e4620f",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720209-0006"
+   },
+   "commit_block": 8720209,
+   "verified": true
+  },
+  {
+   "digest": "816bd6862250589dcd9b21236ca8785f49d5ecc6606f11c5ac3dc7343b6420ee",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720242-0006"
+   },
+   "commit_block": 8720242,
+   "verified": true
+  },
+  {
+   "digest": "93742c9dd47e65011dcebf370961e7dfa374b47d5c8ef3d3aa2deafe3bf58270",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720279-0006"
+   },
+   "commit_block": 8720279,
+   "verified": true
+  },
+  {
+   "digest": "ab5a016c210923e5ffe09de076051fd785907f8c86716727dc9f9966c1525904",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720305-0006"
+   },
+   "commit_block": 8720305,
+   "verified": true
+  },
+  {
+   "digest": "a3e4209c82b11287d93c997b27d73897e7c1d53cc1265fc51ea6b2be6801b299",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720339-0007"
+   },
+   "commit_block": 8720339,
+   "verified": true
+  },
+  {
+   "digest": "0b144660a0afd33a03af3a513dc1e7dec8a439dca8d85b98d8586f7d2dc9eaf2",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720376-0007"
+   },
+   "commit_block": 8720376,
+   "verified": true
+  },
+  {
+   "digest": "54b2d0f8335e9661b0b96dc97462a3b6765d5a2632b4c3070e7b5517d485fe32",
+   "commit": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720405-0007"
+   },
+   "commit_block": 8720405,
+   "verified": true
+  }
+ ],
+ "weight_sets": [
+  {
+   "time": 1797987567.2323375,
+   "weights": {
+    "1": 0.03380630455284827,
+    "2": 0.9592758244543304,
+    "4": 0.006917870992821389
+   },
+   "result": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720276-0008"
+   }
+  },
+  {
+   "time": 1797989416.2720718,
+   "weights": {
+    "1": 0.06568318783530125,
+    "2": 0.9067748509677395,
+    "4": 0.027541961196959362
+   },
+   "result": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "8720430-0006"
+   }
+  }
+ ]
+}

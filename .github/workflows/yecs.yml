@@ -64,7 +64,7 @@ jobs:
         if: inputs.action == 'logs'
         run: |
           U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
-          kaggle kernels logs "$U/ohun-finetune" > klog.txt 2>&1 || true; wc -c klog.txt; grep -o -E "(yoruba_right[^}]*|'loss': [0-9.]+|'epoch': [0-9.]+|[0-9]+ training clips|Traceback|[A-Za-z]*Error[^\\]{0,120})" klog.txt | tail -30
+          kaggle kernels logs "$U/ohun-finetune" > klog.txt 2>&1 || true; wc -c klog.txt; [ $(wc -c < klog.txt) -lt 1000 ] && cat klog.txt; grep -o -E "(yoruba_right[^}]*|'loss': [0-9.]+|'epoch': [0-9.]+|[0-9]+ training clips|Traceback|[A-Za-z]*Error[^\\]{0,120})" klog.txt | tail -30
       - name: Fetch results and the model
         if: inputs.action == 'results'
         run: |

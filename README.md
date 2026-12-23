@@ -74,6 +74,12 @@ On Dec 22 2026 a second run on subnet 753 put three cheating miners beside the t
 
 The replay miner matched 0 of 12 clips, because each clip is altered before it goes out. Running the tuned model twice earned the pair what one honest miner earns, not double. In the last two rounds the tuned miner and its copy timed out at 60 seconds because all five miners shared one 4-core machine; those rounds are kept in the record ([`runs/testnet-753-2026-12-22-cheats`](runs/testnet-753-2026-12-22-cheats), weights commit `8719395-0009`).
 
+### Longer run and deposits
+
+On Dec 23 2026 the validator ran subnet 753 for about 2.5 hours in two parts (this cloud machine restarted in between): 252 scored rounds on the natural voice notes, a fresh clip batch locked on chain before every 12 rounds, and four weight commits. After the commits took effect one epoch later, the chain paid the Yoruba-tuned miner 90.7% of miner incentive, stock Whisper 6.6% and the English-only miner 2.75%. The copy that had stopped serving dropped to 0%.
+
+Deposits were tested at the same time. Each miner locked 10 alpha of collateral (the tuned miner `8720070-0008`, the English-only miner `8720099-0007`). Bittensor returns locked collateral only as a miner earns, one alpha back per alpha of incentive. The tuned miner had all 10 back within about 50 blocks. The English-only miner, earning a few percent, had 9.5 of 10 back after about two hours. So the deposit works as designed, but on this subnet's emissions 10 alpha is too small to cost a low earner anything. A real deposit has to be sized above what a cheater could earn, through the registration price and the share of it that is locked. Records: [`runs/testnet-753-2026-12-23-long-part1`](runs/testnet-753-2026-12-23-long-part1), [`part2`](runs/testnet-753-2026-12-23-long-part2).
+
 Run it yourself:
 
 ```bash
@@ -118,7 +124,8 @@ s.wer           # plain WER looks much better than that
 - The try-it server for the tuned model takes about 70 seconds to start from cold on Modal's free credit, then 5 to 14 seconds per voice note. The page starts it when a judge lands.
 - The English-Yoruba word tagger uses Yoruba spelling (sub-dots, tone marks) and a short list of common bare words; datasets with word-level language tags should pass them in.
 - The open FLEURS clips used in CI are Yoruba read speech. The testnet run uses real code-switched speech, but that set is non-commercial; a reward-paying subnet should score on a commercially licensed set such as YECS.
-- Miners register by proof of work, locally and on testnet, so no registration collateral is locked yet. On testnet, paid registration with collateral on was refused as too much price slippage while the new subnet's pool was tiny; it should work once the pool grows.
+- Miners register by proof of work, so the deposit was added afterwards with `AddCollateral`. On testnet, 10 alpha came back to even a low earner within hours, so the deposit size still needs setting against real emissions.
+- The longest unbroken run so far is about 75 minutes, because this cloud machine restarts. A 24-hour run needs a machine that stays on.
 - In the testnet run, both miners and the validator ran on one machine, so the miners' published addresses are only reachable there. Outside miners need a public address.
 - Post-quantum hotkeys can't call miners yet in this build.
 

@@ -31,6 +31,10 @@ from transformers import (Seq2SeqTrainer, Seq2SeqTrainingArguments, TrainerCallb
                           WhisperForConditionalGeneration, WhisperProcessor)
 
 BASE = "oluwagbotty/whisper-small-yoruba"
+# Run 2 sets this True (train/kaggle_push.py --augment): each training clip is
+# made messier at random, wider than the validator's own changes, since natural
+# voice notes are where the model is weakest.
+AUGMENT = False
 MAX_STEPS, LR, WARMUP, BATCH, ACCUM = 4000, 1e-5, 500, 8, 2
 EVAL_CLIPS, TIME_LIMIT_S = 600, int(10.5 * 3600)
 OUT = "/kaggle/working"
@@ -62,6 +66,23 @@ def wave(path):
     return w if w.ndim == 1 else w.mean(axis=1)
 
 
+def messier(w, rng):
+    """Random speed, loudness, noise, leading silence and sometimes a phone-line band."""
+    speed = rng.uniform(0.85, 1.15)
+    n = max(1, int(round(w.size / speed)))
+    x = np.interp(np.linspace(0, w.size - 1, n), np.arange(w.size), w)
+    x = x * 10 ** (rng.uniform(-8, 8) / 20)
+    if rng.random() < 0.3:  # 300-3400 Hz, like a phone call
+        f = np.fft.rfft(x)
+        hz = np.fft.rfftfreq(x.size, 1 / 16000)
+        f[(hz < 300) | (hz > 3400)] = 0
+        x = np.fft.irfft(f, n=x.size)
+    power = float(np.mean(x ** 2)) or 1e-12
+    x = x + rng.normal(0, np.sqrt(power / 10 ** (rng.uniform(5, 30) / 10)), x.size)
+    x = np.concatenate([np.zeros(int(rng.uniform(0, 0.5) * 16000)), x])
+    return np.clip(x, -1, 1).astype(np.float32)
+
+
 class Clips(torch.utils.data.Dataset):
     def __init__(self, rows):
         self.rows = rows
@@ -71,7 +92,10 @@ class Clips(torch.utils.data.Dataset):
 
     def __getitem__(self, i):
         r = self.rows[i]
-        feats = proc.feature_extractor(wave(r["audio"]), sampling_rate=16000).input_features[0]
+        w = wave(r["audio"])
+        if AUGMENT and random.random() < 0.8:
+            w = messier(w, np.random.default_rng())
+        feats = proc.feature_extractor(w[: 30 * 16000], sampling_rate=16000).input_features[0]
         labels = proc.tokenizer(r["text"]).input_ids
         return {"input_features": feats, "labels": labels}
 
@@ -124,6 +148,6 @@ after = evaluate("after")
 model.save_pretrained(f"{OUT}/hf")
 proc.save_pretrained(f"{OUT}/hf")
 os.system(f"ct2-transformers-converter --model {OUT}/hf --output_dir {OUT}/ct2 --quantization int8 --copy_files preprocessor_config.json")
-json.dump({"base": BASE, "train_clips": len(train), "steps": trainer.state.global_step, "before": before, "after": after,
+json.dump({"base": BASE, "augment": AUGMENT, "train_clips": len(train), "steps": trainer.state.global_step, "before": before, "after": after,
            "hours": (time.time() - started) / 3600}, open(f"{OUT}/results.json", "w"), indent=1)
 os.system(f"rm -rf {OUT}/ckpt")

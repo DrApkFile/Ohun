@@ -11,6 +11,12 @@ on:
         default: probe
         type: choice
         options: [probe, prepare, train, status, logs, results]
+      kernel:
+        description: "ohun-finetune (run 1) or ohun-finetune-aug (run 2, messier audio)"
+        required: false
+        default: ohun-finetune
+        type: choice
+        options: [ohun-finetune, ohun-finetune-aug]
       kaggle_user:
         description: "Kaggle username (leave empty to read it from the token)"
         required: false
@@ -24,6 +30,7 @@ jobs:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       KUSER: ${{ inputs.kaggle_user }}
+      KERNEL: ${{ inputs.kernel }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,17 +61,17 @@ jobs:
             st=$(kaggle datasets status "$U/ohun-yecs-train" 2>&1 | tail -1); echo "dataset: $st"
             [ "$st" = "ready" ] && break; sleep 40
           done
-          python train/kaggle_push.py kernel --user "$U"
+          python train/kaggle_push.py kernel --user "$U" $([ "$KERNEL" = ohun-finetune-aug ] && echo --augment)
       - name: Kernel status
         if: inputs.action == 'status' || inputs.action == 'results'
         run: |
           U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
-          kaggle kernels status "$U/ohun-finetune"
+          kaggle kernels status "$U/$KERNEL"
       - name: Training log so far (scores and loss only)
         if: inputs.action == 'logs'
         run: |
           U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
-          timeout 90 kaggle kernels logs "$U/ohun-finetune" -f > klog.txt 2>&1 || true; wc -c klog.txt
+          timeout 90 kaggle kernels logs "$U/$KERNEL" -f > klog.txt 2>&1 || true; wc -c klog.txt
           python3 - <<'PY'
           import re
           t = open("klog.txt", encoding="utf-8", errors="replace").read().replace("\\'", "'").replace('\\"', '"')
@@ -76,7 +83,7 @@ jobs:
         if: inputs.action == 'results'
         run: |
           U=${KUSER:-$(kaggle config view | awk '/username/ {print $3}')}
-          mkdir -p out && kaggle kernels output "$U/ohun-finetune" -p out || true
+          mkdir -p out && kaggle kernels output "$U/$KERNEL" -p out || true
           ls -la out out/ct2 2>/dev/null || true
           cat out/results.json 2>/dev/null || true
       - name: Score the new model on the natural voice notes
@@ -96,7 +103,7 @@ jobs:
           import json, os
           from huggingface_hub import HfApi
           api = HfApi(token=os.environ["HF_TOKEN"])
-          repo = "DrApkFile/ohun-miner-yecs"
+          repo = "DrApkFile/" + ("ohun-miner-yecs-aug" if os.environ["KERNEL"].endswith("aug") else "ohun-miner-yecs")
           api.create_repo(repo, private=True, exist_ok=True)
           api.upload_folder(folder_path="out/ct2", repo_id=repo, commit_message="fine-tune from Kaggle run")
           api.upload_file(path_or_fileobj="out/results.json", path_in_repo="results.json", repo_id=repo)

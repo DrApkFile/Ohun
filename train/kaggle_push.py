@@ -36,6 +36,7 @@ def main() -> None:
     ap.add_argument("--data", default="yecs-kaggle")
     ap.add_argument("--user", default="")
     ap.add_argument("--slug", default="ohun-yecs-train")
+    ap.add_argument("--augment", action="store_true", help="run 2: train on messier copies of each clip")
     a = ap.parse_args()
     user = username(a.user)
     if a.what == "dataset":
@@ -53,8 +54,12 @@ def main() -> None:
     else:
         k = Path("kernel")
         k.mkdir(exist_ok=True)
-        shutil.copy(ROOT / "kaggle" / "finetune.py", k / "finetune.py")
-        meta = {"id": f"{user}/ohun-finetune", "title": "ohun-finetune", "code_file": "finetune.py",
+        code = (ROOT / "kaggle" / "finetune.py").read_text()
+        name = "ohun-finetune-aug" if a.augment else "ohun-finetune"
+        if a.augment:
+            code = code.replace("AUGMENT = False", "AUGMENT = True", 1)
+        (k / "finetune.py").write_text(code)
+        meta = {"id": f"{user}/{name}", "title": name, "code_file": "finetune.py",
                 "language": "python", "kernel_type": "script", "is_private": "true",
                 "enable_gpu": "true", "enable_internet": "true",
                 "dataset_sources": [f"{user}/{a.slug}"], "competition_sources": [], "kernel_sources": []}

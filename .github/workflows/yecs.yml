@@ -89,9 +89,14 @@ jobs:
       - name: Score the new model on the natural voice notes
         if: inputs.action == 'results'
         run: |
-          test -f out/ct2/model.bin || { echo "no model in the output yet"; exit 0; }
+          test -f out/ct2/model.bin || test -f out/hf/model.safetensors || { echo "no model in the output yet"; exit 0; }
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -e ".[miner]" huggingface_hub pyarrow transformers
+          if [ ! -f out/ct2/model.bin ]; then
+            # Kaggle's conversion step failed; convert the saved model here.
+            ct2-transformers-converter --model out/hf --output_dir out/ct2 --quantization int8 --copy_files tokenizer.json
+            cp out/hf/preprocessor_config.json out/ct2/ 2>/dev/null || cp out/hf/processor_config.json out/ct2/preprocessor_config.json 2>/dev/null || true
+          fi
           python scripts/fetch_clips.py --source silencio-yo --limit 100 --out data_demo
           ct2-transformers-converter --model oluwagbotty/whisper-small-yoruba --output_dir base-ct2 --quantization int8
           python train/eval_natural.py before=base-ct2 after=out/ct2 --out natural_eval.json

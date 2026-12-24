@@ -147,7 +147,7 @@ after = evaluate("after")
 
 model.save_pretrained(f"{OUT}/hf")
 proc.save_pretrained(f"{OUT}/hf")
-os.system(f"ct2-transformers-converter --model {OUT}/hf --output_dir {OUT}/ct2 --quantization int8 --copy_files preprocessor_config.json")
+os.system(f"ct2-transformers-converter --model {OUT}/hf --output_dir {OUT}/ct2 --quantization int8 --copy_files tokenizer.json")
 json.dump({"base": BASE, "augment": AUGMENT, "train_clips": len(train), "steps": trainer.state.global_step, "before": before, "after": after,
            "hours": (time.time() - started) / 3600}, open(f"{OUT}/results.json", "w"), indent=1)
 os.system(f"rm -rf {OUT}/ckpt")

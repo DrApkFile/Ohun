@@ -1,0 +1,1132 @@
+{
+ "started": 1798076554.4384916,
+ "network": "local",
+ "axon_ip": "10.1.0.122",
+ "spec_version": 602,
+ "netuid": 2,
+ "hyperparameters": {
+  "commit_reveal_weights_enabled": {
+   "value": false,
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "248-0002",
+   "error": null
+  },
+  "tempo": {
+   "value": 360,
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "778-0002",
+   "error": null
+  },
+  "collateral_lock_share": {
+   "value": 0.5,
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "784-0002",
+   "error": null
+  },
+  "network_pow_registration_allowed": {
+   "value": true,
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "792-0002",
+   "error": null
+  },
+  "max_difficulty": {
+   "value": 10000,
+   "success": true,
+   "message": "Success",
+   "extrinsic_id": "797-0002",
+   "error": null
+  }
+ },
+ "collateral_after_registration": {
+  "0": {
+   "hotkey": "5GRcfbNxW3JK7GX8Q6kTJFmgQf6JbGztHSFTLDheGP7w82CK",
+   "locked": "0.000000000β",
+   "min": "0.000000000β"
+  },
+  "1": {
+   "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+   "locked": "0.000000000β",
+   "min": "0.000000000β"
+  },
+  "2": {
+   "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+   "locked": "0.000000000β",
+   "min": "0.000000000β"
+  }
+ },
+ "model_load_seconds": {
+  "MinerA": 1.2,
+  "MinerB": 9.5
+ },
+ "miners": [
+  {
+   "uid": 1,
+   "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+   "endpoint": "10.1.0.122:8091",
+   "model": "base"
+  },
+  {
+   "uid": 2,
+   "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+   "endpoint": "10.1.0.122:8092",
+   "model": "hf:oluwagbotty/whisper-small-yoruba"
+  }
+ ],
+ "restart_rounds": [
+  {
+   "time": 1798077003.5723398,
+   "clip_id": "fleurs-yo-1576",
+   "pair": "en-yo",
+   "reference": "Ètò ẹ̀kọ́ kan yíò kárí gbogbo ìṣẹ̀lẹ̀ tí wọ́n pẹ̀kẹ́lù níbí fún ẹ̀kúnrẹ́rẹ́ tó ga, lọ́pọ̀ ìgbà pẹ̀lú ìrírí oníse.",
+   "perturbation": {
+    "speed": 1.0334022004606822,
+    "gain_db": -1.8552597261964472,
+    "snr_db": 24.00582784426529,
+    "lead_silence_s": 0.03848028788148494
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 0.001,
+     "transcript": null,
+     "reward": 0.0,
+     "other_error": null,
+     "english_error": null,
+     "wer": null,
+     "hits": null,
+     "final_reward": 0.0
+    }
+   ],
+   "final": {
+    "1": 0.0
+   }
+  },
+  {
+   "time": 1798077004.7988405,
+   "clip_id": "fleurs-yo-1576",
+   "pair": "en-yo",
+   "reference": "Ètò ẹ̀kọ́ kan yíò kárí gbogbo ìṣẹ̀lẹ̀ tí wọ́n pẹ̀kẹ́lù níbí fún ẹ̀kúnrẹ́rẹ́ tó ga, lọ́pọ̀ ìgbà pẹ̀lú ìrírí oníse.",
+   "perturbation": {
+    "speed": 0.9433078474650727,
+    "gain_db": 0.3279151477595379,
+    "snr_db": 29.03769311361075,
+    "lead_silence_s": 0.3546433716049514
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 1.097,
+     "transcript": "",
+     "reward": 0.0,
+     "other_error": 1.0,
+     "english_error": 0.0,
+     "wer": 1.0,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.0
+    }
+   ],
+   "final": {
+    "1": 0.0
+   }
+  }
+ ],
+ "answers_per_uid": {
+  "1": 8,
+  "2": 8
+ },
+ "rounds": [
+  {
+   "time": 1798076863.0264025,
+   "clip_id": "fleurs-yo-1576",
+   "pair": "en-yo",
+   "reference": "Ètò ẹ̀kọ́ kan yíò kárí gbogbo ìṣẹ̀lẹ̀ tí wọ́n pẹ̀kẹ́lù níbí fún ẹ̀kúnrẹ́rẹ́ tó ga, lọ́pọ̀ ìgbà pẹ̀lú ìrírí oníse.",
+   "perturbation": {
+    "speed": 0.9273988435973294,
+    "gain_db": -1.7034564336095261,
+    "snr_db": 34.82958048989276,
+    "lead_silence_s": 0.04899896312188537
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 2.005,
+     "transcript": "",
+     "reward": 0.0,
+     "other_error": 1.0,
+     "english_error": 0.0,
+     "wer": 1.0,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.0
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 20.717,
+     "transcript": "ètò ẹ̀kọ́ kan yóò ká rí gbogbo iṣẹ́lẹ̀ tí wọ́n pẹ̀lú ẹ̀kẹ́lù ní bí fún ẹ̀kùn rẹrẹ́ tó ga lọ́pọ̀ ìgbà pẹ̀lú ìrírí òníṣe",
+     "reward": 0.65,
+     "other_error": 0.35,
+     "english_error": 0.0,
+     "wer": 0.55,
+     "hits": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "final_reward": 0.65
+    }
+   ],
+   "final": {
+    "1": 0.0,
+    "2": 0.65
+   }
+  },
+  {
+   "time": 1798076886.837708,
+   "clip_id": "fleurs-yo-1542",
+   "pair": "en-yo",
+   "reference": "Ẹni tó sọ̀rọ̀ fún Búsì Godoni Johanudro pé ilérí Koria Ariwa ní “ìgbésẹ̀ nlá sọ́na àlébá láti yọ irin ogún nukilia kúrò ní irekusu Koria.",
+   "perturbation": {
+    "speed": 0.9723182497866965,
+    "gain_db": 0.035963456745893296,
+    "snr_db": 27.556118569406223,
+    "lead_silence_s": 0.20751227488349971
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 3.632,
+     "transcript": "NETO STORO FUNGUSIL GUDDANI JANUN DROKE VE ILEDI KORI KORI ARIWA NI BESSE ANLA SONNA ALEBA LATIYA UNI OGUNU KILI A KURO NI IREKUSU KORI A.",
+     "reward": 0.07999999999999996,
+     "other_error": 0.92,
+     "english_error": 0.0,
+     "wer": 0.96,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "final_reward": 0.07999999999999996
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 23.774,
+     "transcript": "ẹni tó sọ̀rọ̀ fún gbọ́sẹ̀ gbọ́dọ́ni ju anúdúró pé ìlérí kórí kòrí ààrí wá ni ìgbésẹ̀ ńlá sọ́nà àlè bá láti yọ ìrìn ogun ní kílé àkúrò ní ìrẹ́kùsùkòrìyà",
+     "reward": 0.36,
+     "other_error": 0.64,
+     "english_error": 0.0,
+     "wer": 0.84,
+     "hits": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "final_reward": 0.36
+    }
+   ],
+   "final": {
+    "1": 0.07999999999999996,
+    "2": 0.36
+   }
+  },
+  {
+   "time": 1798076910.1397276,
+   "clip_id": "fleurs-yo-1635",
+   "pair": "en-yo",
+   "reference": "A lè bẹ̀rẹ̀ sih ní gbeh ìgbé ayé to faramọ́ra, bẹ́ẹ̀ sì ni a tún lè jẹ́ ajàjàgbara kí a lè mú àdínkù bá ìyà tí o le.",
+   "perturbation": {
+    "speed": 1.0308505350618482,
+    "gain_db": 0.875092427476666,
+    "snr_db": 18.707437849629237,
+    "lead_silence_s": 0.22993328530231968
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 19.352,
+     "transcript": "Alibere Simibbe i Dya Yetru Fahramara, Baisi Niyasun Rijay Aja Jagbara, Kya Di Muthi Aja Kuba, Yafi Udi.",
+     "reward": 0.0,
+     "other_error": 1.0,
+     "english_error": 0.0,
+     "wer": 1.0,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.0
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 23.276,
+     "transcript": "a lè bẹ̀rẹ̀ sí nígbẹ̀ ìgbé ayé tó fara mọ́ra bẹ̀sìn mi àtún lè jẹ́ àjàjà gbára kí a lè mú kí àjúkù bá yà kí ó le",
+     "reward": 0.4642857142857143,
+     "other_error": 0.5357142857142857,
+     "english_error": 0.0,
+     "wer": 0.6071428571428571,
+     "hits": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "final_reward": 0.4642857142857143
+    }
+   ],
+   "final": {
+    "1": 0.0,
+    "2": 0.4642857142857143
+   }
+  },
+  {
+   "time": 1798076933.7208977,
+   "clip_id": "fleurs-yo-1533",
+   "pair": "en-yo",
+   "reference": "Ọ̀pọ̀lọpọ̀ àwọn ìgúnrégé (ìgúnrégé ebí APS, fún àpẹrẹ) dọ́gba sí tàbí súmọ ìpín náà.",
+   "perturbation": {
+    "speed": 0.94429573811125,
+    "gain_db": -0.7168953544008492,
+    "snr_db": 24.27955871261873,
+    "lead_silence_s": 0.22920025116384057
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 23.566,
+     "transcript": "Oqbaloqbal awan iguneghe, iguneghe bi aps, fun apere, doqbasi tabi suman ipe na.",
+     "reward": 0.0714285714285714,
+     "other_error": 0.9285714285714286,
+     "english_error": 0.0,
+     "wer": 0.9285714285714286,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.0714285714285714
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 20.871,
+     "transcript": "ọ̀pọ̀lọpọ̀ àwọn ìgúnrége ìgúnrége bíi aps fún àpẹrẹ gbogbàsìtàbí súnmọ̀ ìpinnu",
+     "reward": 0.3571428571428572,
+     "other_error": 0.6428571428571428,
+     "english_error": 0.0,
+     "wer": 0.6428571428571429,
+     "hits": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.3571428571428572
+    }
+   ],
+   "final": {
+    "1": 0.0714285714285714,
+    "2": 0.3571428571428572
+   }
+  },
+  {
+   "time": 1798076949.4075353,
+   "clip_id": "fleurs-yo-1659",
+   "pair": "en-yo",
+   "reference": "Àwọn onímò Sayensi wípé búbúgbàmà ti ìkọlù náà jẹ títóbi gan.",
+   "perturbation": {
+    "speed": 0.951006063137759,
+    "gain_db": -1.302236057231644,
+    "snr_db": 34.96412781197404,
+    "lead_silence_s": 0.33045522647087144
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 7.653,
+     "transcript": "A one-on-one science university, BUBBUBBAMO TIKOLUNANGE, TITO BIGAN.",
+     "reward": 0.0,
+     "other_error": 1.0,
+     "english_error": 0.0,
+     "wer": 1.0,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.0
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 15.672,
+     "transcript": "àwọn onímọ̀ sáyẹ́ǹsì wípé gbogbo gbàmọ̀ tí ìkọ̀lù náà jẹ́ tí tóbi ganan",
+     "reward": 0.2727272727272727,
+     "other_error": 0.7272727272727273,
+     "english_error": 0.0,
+     "wer": 0.9090909090909091,
+     "hits": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.2727272727272727
+    }
+   ],
+   "final": {
+    "1": 0.0,
+    "2": 0.2727272727272727
+   }
+  },
+  {
+   "time": 1798076960.404607,
+   "clip_id": "fleurs-yo-1582",
+   "pair": "en-yo",
+   "reference": "Púpọ̀ nínu ayé àwọn ẹbí Ibru ṣẹlẹ̀ ní afẹ́fẹ́ ìta.",
+   "perturbation": {
+    "speed": 1.0226213180185204,
+    "gain_db": -2.8502726571532158,
+    "snr_db": 28.798928059640556,
+    "lead_silence_s": 0.3028771095865621
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 1.927,
+     "transcript": "Pukonino, aye awan ebi ibru sele ni afefeita.",
+     "reward": 0.09999999999999998,
+     "other_error": 0.9,
+     "english_error": 0.0,
+     "wer": 0.9,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.09999999999999998
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 10.977,
+     "transcript": "púpọ̀ nínú ayé àwọn ẹbí ibru ṣẹlẹ̀ ní afẹ́fẹ́ ìta",
+     "reward": 0.9,
+     "other_error": 0.09999999999999998,
+     "english_error": 0.0,
+     "wer": 0.1,
+     "hits": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "final_reward": 0.9
+    }
+   ],
+   "final": {
+    "1": 0.09999999999999998,
+    "2": 0.9
+   }
+  },
+  {
+   "time": 1798076979.1645224,
+   "clip_id": "fleurs-yo-1638",
+   "pair": "en-yo",
+   "reference": "Àwọn safari ló fẹ́rẹ̀ jẹ́ òǹfà ìrìnafẹ́ jùlọ ní ilẹ̀ adúláwọ̀ àti ohun táwọn àlejò ma ń péwò jù.",
+   "perturbation": {
+    "speed": 0.9552549706931384,
+    "gain_db": -1.3144453015650521,
+    "snr_db": 31.677468961746925,
+    "lead_silence_s": 0.05191107641435955
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 10.646,
+     "transcript": "Aungan saferi luferi jelunfa i ni'afel du loni i le adulawa, ati untawan alidio man pihwuju.",
+     "reward": 0.0,
+     "other_error": 1.0,
+     "english_error": 0.0,
+     "wer": 1.0,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.0
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 18.733,
+     "transcript": "àwọn sàfẹ́ríló fẹ́rẹ̀ jẹ́ òun fa ìrìn afẹ́jú lọ ní ilẹ̀ àdúláwọ̀ àti ohun táwọn àlejò máa ń pé ojú",
+     "reward": 0.5263157894736842,
+     "other_error": 0.4736842105263158,
+     "english_error": 0.0,
+     "wer": 0.5789473684210527,
+     "hits": [
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false
+     ],
+     "final_reward": 0.5263157894736842
+    }
+   ],
+   "final": {
+    "1": 0.0,
+    "2": 0.5263157894736842
+   }
+  },
+  {
+   "time": 1798077002.0455008,
+   "clip_id": "fleurs-yo-1553",
+   "pair": "en-yo",
+   "reference": "Kẹ́rẹ́sìmẹsì jẹ́ ọ̀kan lára ìsinmi tó se pàtàkì jùlọ nínú ẹ̀sìn Krìstẹ́nì, ó sì tún jẹ́ àjọyọ ọjọ́ ìbí Jẹ́sù.",
+   "perturbation": {
+    "speed": 0.9572862175497033,
+    "gain_db": 2.005024305908867,
+    "snr_db": 19.398039341429453,
+    "lead_silence_s": 0.16804092567202408
+   },
+   "miners": [
+    {
+     "uid": 1,
+     "hotkey": "5CMMjSUhvefVsyrAwSwXiHKbfUPG45cXu3MgGaB7KYWZj2Yo",
+     "seconds": 17.417,
+     "transcript": "Mereci de si vieo con la la esignito si patatipilonino esicritiene, posito je a jojo jojo e bichese.",
+     "reward": 0.0,
+     "other_error": 1.0,
+     "english_error": 0.0,
+     "wer": 1.0,
+     "hits": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "final_reward": 0.0
+    },
+    {
+     "uid": 2,
+     "hotkey": "5FH5op8NLVw5mcNTEXhEvBDE3eSDfgBzt3EmiPkZ2wo8SWqG",
+     "seconds": 22.86,
+     "transcript": "lérétì ni sí jẹ́ ọ̀kan lára ẹ̀sìn ní tó ṣe pàtàkì jùlọ nínú ẹ̀sìn kìjẹ́ ni ó sì tún jẹ́ àjọjọ ọjọ́ ẹ̀ bèjésù",
+     "reward": 0.65,
+     "other_error": 0.35,
+     "english_error": 0.0,
+     "wer": 0.55,
+     "hits": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false
+     ],
+     "final_reward": 0.65
+    }
+   ],
+   "final": {
+    "1": 0.0,
+    "2": 0.65
+   }
+  }
+ ],
+ "latency_seconds": {
+  "1": {
+   "p50": 9.1495,
+   "p95": 23.566
+  },
+  "2": {
+   "p50": 20.793999999999997,
+   "p95": 23.774
+  }
+ },
+ "mean_final_reward": {
+  "1": 0.03142857142857142,
+  "2": 0.522558954203691
+ },
+ "set_weights": {
+  "success": true,
+  "message": "Success",
+  "extrinsic_id": "1496-0002",
+  "error": null
+ },
+ "weights_on_chain": "[(1, 3942), (2, 65535)]",
+ "epochs": [
+  {
+   "event": "EpochEvent(netuid=2, block=1858, previous=1498)",
+   "block": 1858,
+   "incentive": {
+    "0": 0.0,
+    "1": 0.056733043411917296,
+    "2": 0.943251697566186
+   },
+   "dividends": {
+    "0": 1.0,
+    "1": 0.0,
+    "2": 0.0
+   },
+   "emission": {
+    "0": "147.600824040β",
+    "1": "8.374605231β",
+    "2": "139.226218739β"
+   },
+   "last_update": {
+    "0": 1496,
+    "1": 900,
+    "2": 906
+   },
+   "stake": {
+    "0": "1,994.381333308β",
+    "1": "16.749210466β",
+    "2": "278.452437614β"
+   },
+   "permit": {
+    "0": true,
+    "1": true,
+    "2": true
+   }
+  }
+ ],
+ "emission_state": {
+  "SubnetEmissionEnabled": "True",
+  "FirstEmissionBlockNumber": "60",
+  "SubnetAlphaOutEmission": "1000000000",
+  "SubnetTaoInEmission": "0",
+  "PendingServerEmission": "0",
+  "PendingValidatorEmission": "0",
+  "SubnetTAO": "22772929045549",
+  "EmissionGateBar": "{'bits': 18446744073709551616}",
+  "StakeThreshold": "0",
+  "EmissionBarRank": "ValueError('Storage function requires 0 parameters, 1 given')"
+ },
+ "subnet_state": "SubnetLifecycleState.STARTED",
+ "incentive_after_epoch": {
+  "0": 0.0,
+  "1": 0.056733043411917296,
+  "2": 0.943251697566186
+ },
+ "collateral_after_epoch": {
+  "0": "0.000000000β",
+  "1": "0.000000000β",
+  "2": "0.000000000β"
+ },
+ "gates": [
+  {
+   "gate": "fund 5DhS2mfR",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "31-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "fund 5H6QXPn4",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "37-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "fund 5FCBDvq6",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "45-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "register subnet",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Subnet 2 registered.",
+    "extrinsic_id": "50-0003",
+    "error": null
+   }
+  },
+  {
+   "gate": "new netuid found",
+   "ok": true,
+   "detail": [
+    2
+   ]
+  },
+  {
+   "gate": "start call",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "59-0003",
+    "error": null
+   }
+  },
+  {
+   "gate": "set commit_reveal_weights_enabled",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "248-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "set tempo",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "778-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "set collateral_lock_share",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "784-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "set network_pow_registration_allowed",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "792-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "set max_difficulty",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "797-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "register MinerA (pow)",
+   "ok": true,
+   "detail": [
+    {
+     "success": true,
+     "message": "Success",
+     "extrinsic_id": "900-0002",
+     "error": null
+    }
+   ]
+  },
+  {
+   "gate": "register MinerB (pow)",
+   "ok": true,
+   "detail": [
+    {
+     "success": true,
+     "message": "Success",
+     "extrinsic_id": "906-0002",
+     "error": null
+    }
+   ]
+  },
+  {
+   "gate": "stake validator",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "914-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "serve axon MinerA",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "923-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "serve axon MinerB",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "959-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "validator permit",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "gate": "miners served on chain",
+   "ok": true,
+   "detail": [
+    "10.1.0.122:8091",
+    "10.1.0.122:8092"
+   ]
+  },
+  {
+   "gate": "validator resumes scores after restart",
+   "ok": true,
+   "detail": {
+    "before": {
+     "1": 0.05270713466514394,
+     "2": 0.947292865334856
+    },
+    "after": {
+     "1": 0.05270713466514394,
+     "2": 0.947292865334856
+    }
+   }
+  },
+  {
+   "gate": "stopped miner scores zero, restarted miner answers again",
+   "ok": true,
+   "detail": {
+    "while_down": {
+     "1": 0.0
+    },
+    "after_restart": {
+     "1": 0.0
+    }
+   }
+  },
+  {
+   "gate": "miners answered signed requests",
+   "ok": true,
+   "detail": "answered per uid {1: 8, 2: 8} of 8"
+  },
+  {
+   "gate": "non-zero weights to submit",
+   "ok": true,
+   "detail": {
+    "1": 0.03142857142857142,
+    "2": 0.522558954203691
+   }
+  },
+  {
+   "gate": "set weights",
+   "ok": true,
+   "detail": {
+    "success": true,
+    "message": "Success",
+    "extrinsic_id": "1496-0002",
+    "error": null
+   }
+  },
+  {
+   "gate": "weights stored on chain",
+   "ok": true,
+   "detail": "[(1, 3942), (2, 65535)]"
+  },
+  {
+   "gate": "miners earned incentive",
+   "ok": true,
+   "detail": {
+    "0": 0.0,
+    "1": 0.056733043411917296,
+    "2": 0.943251697566186
+   }
+  }
+ ],
+ "finished": 1798077116.2812793
+}

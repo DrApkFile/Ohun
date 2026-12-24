@@ -1,0 +1,18 @@
+{
+ "time": "2026-12-24T01:55:34Z",
+ "git_commit": "4b40cc2dbcc49983f9c5f3f5c481b2f07cc2334a",
+ "chain_image": "ghcr.io/raofoundation/subtensor-localnet:devnet",
+ "dataset": {
+  "source": "google/fleurs",
+  "config": "yo_ng",
+  "split": "dev",
+  "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "clips": 12
+ },
+ "files_sha256": {
+  "localnet_run.json": "b233d34b4d384ebb6cf04b3f2c3b96d38703f30bbebf1ada59f692ae3017f681",
+  "restart_check.json": "b88bb9c3ae7982678a55c34769e6e2ee5a363328dc720abb7b91499e2cfd720e",
+  "scores.json": "9e375e6a5f349b703a0483c2fc1854d259704e4f1a39c9383c6f8c25f7e87c78",
+  "tests.txt": "13526646c0b59d591e340783dfba91e0259dc551db6d8c1581e3b3ece56a40ec"
+ }
+}

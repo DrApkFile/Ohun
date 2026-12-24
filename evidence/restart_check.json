@@ -1,0 +1,7 @@
+[
+ {
+  "check": "chain reachable after restart",
+  "ok": false,
+  "detail": "AttributeError(\"'NoneType' object has no attribute 'neurons'\")"
+ }
+]
